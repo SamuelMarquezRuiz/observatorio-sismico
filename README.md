@@ -128,6 +128,11 @@ observatorio-sismico/
 ├── datos/
 │   ├── paises.geojson                 # Cartografía de referencia para el cruce espacial
 │   └── historico/                     # Datasets mensuales descargados y registro_extraccion_2025.json
+├── notebooks/
+│   ├── 01_comprobacion_supabase.ipynb   # Comprobación rápida de conexión y tablas en Supabase
+│   ├── 02_cuadro_mandos_sismico.ipynb   # EDA, KPIs, gráficas y generación del dashboard HTML
+│   ├── plantilla_dashboard.html         # Plantilla web autónoma (Leaflet + Chart.js)
+│   └── dashboard_sismico_historical.html# Cuadro de mandos exportado listo para abrir en el navegador
 └── docs/
     ├── memoria.md                     # Memoria técnica completa (calidad, modelos, complejidad, costes)
     ├── GUIA-DEFENSA-ORAL.md           # Guion estructurado en 5 pasos para la exposición ante el tribunal
@@ -169,8 +174,11 @@ cp .env.example .env
 | `POSTGRES_HOST` | `postgres` | Nombre de servicio del contenedor PostgreSQL en la red Docker (`localhost` desde el host). |
 | `POSTGRES_PORT` | `5432` | Puerto interno de PostgreSQL (mapeado a `127.0.0.1:5432`). |
 | `POSTGRES_DB` | `observatorio` | Nombre de la base de datos relacional. |
-| `POSTGRES_USER` | `observatorio` | Usuario administrador de PostgreSQL. |
+| `POSTGRES_USER` | `observatorio` | Usuario administrador de PostgreSQL (en Supabase Session Pooler: `postgres.<project_ref>`). |
 | `POSTGRES_PASSWORD` | `observatorio_secret_pw` | Contraseña de PostgreSQL (cámbiala en entornos no docentes). |
+| `POSTGRES_SSLMODE` | `prefer` | Modo TLS/SSL para PostgreSQL (`require` obligatorio para Supabase; `disable` en Docker local). |
+| `DATABASE_URL` | *(Opcional)* | URI completa para herramientas externas / cuaderno Colab (con URL-encoding si la contraseña incluye caracteres especiales como `Ñ` -> `%C3%91`). |
+| `LOCAL_POSTGRES_*` | `observatorio` | Credenciales internas del contenedor `observatorio-postgres` local cuando `.env` apunta a Supabase. |
 | `USGS_FEED_URL` | `https://.../all_day.geojson` | URL oficial del feed GeoJSON de terremotos globales de las últimas 24 horas. |
 | `INGESTION_INTERVAL_SECONDS`| `60` | Período de sondeo (polling) del productor hacia la API del USGS. |
 | `SNAPSHOT_RETENTION_HOURS` | `6` | Retención en horas de los snapshots originales `.geojson.gz` en `/app/data/snapshots` (el registro `extracciones.jsonl` se conserva siempre). |
@@ -304,6 +312,18 @@ Accede en tu navegador a: [http://localhost:4200](http://localhost:4200).
    Si se realiza subida manual directa, arrastra únicamente el contenido de la carpeta `frontend/dist/observatorio/browser` en el panel de Netlify Drop.
 
 > **Resiliencia ante Backend Apagado:** Si el backend local o el túnel ngrok se detienen, la interfaz en Netlify no colapsa: muestra un badge visual de desconexión en la cabecera (*"Backend Desconectado"*), preserva los últimos datos cargados en memoria y continúa reintentando la conexión cada 60 segundos.
+
+---
+
+### Cuadro de Mandos (Google Colab / Jupyter + HTML interactivo)
+
+En la carpeta [`notebooks/`](notebooks/) hay dos cuadernos preparados para ejecutarse tanto en **Google Colab** como en **Jupyter local**, conectados en modo solo lectura a Supabase (`sslmode=require`):
+
+1. [`notebooks/01_comprobacion_supabase.ipynb`](notebooks/01_comprobacion_supabase.ipynb): comprueba que la conexión a Supabase funciona y revisa las tablas y recuentos por modo (`historical`, `live`, `replay`, `test`).
+2. [`notebooks/02_cuadro_mandos_sismico.ipynb`](notebooks/02_cuadro_mandos_sismico.ipynb): carga los eventos, hace limpieza y exploración, muestra los KPIs, tablas resumen y gráficas en `matplotlib`, y genera el archivo autónomo [`notebooks/dashboard_sismico_historical.html`](notebooks/dashboard_sismico_historical.html) usando [`notebooks/plantilla_dashboard.html`](notebooks/plantilla_dashboard.html) (con la misma estética *Tectonic Dark* del frontend Angular, mapa Leaflet en Canvas, gráficas Chart.js y tabla exportable a CSV). Además, lo sincroniza en [`frontend/public/cuadro-de-mandos.html`](frontend/public/cuadro-de-mandos.html) para que pueda abrirse directamente desde el botón **Cuadro de Mandos** del panel desplegado en Netlify.
+
+* **En Google Colab:** sube el `.ipynb` (y `plantilla_dashboard.html` a la carpeta de trabajo si vas a generar el HTML), añade el secreto `DATABASE_URL` (o `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`) en el panel de **Secrets**, activa el acceso para el cuaderno y ejecuta todas las celdas.
+* **En Jupyter / VS Code local:** lee directamente el archivo `.env` de la raíz del proyecto (o pide los datos con `getpass` si no existe).
 
 ---
 
