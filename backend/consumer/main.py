@@ -20,7 +20,8 @@ from common.config import (
     POSTGRES_PORT,
     POSTGRES_DB,
     POSTGRES_USER,
-    POSTGRES_PASSWORD
+    POSTGRES_PASSWORD,
+    POSTGRES_SSLMODE
 )
 from common.geo import get_catalogo
 
@@ -63,7 +64,12 @@ class TerremotoConsumidor:
                 dbname=POSTGRES_DB,
                 user=POSTGRES_USER,
                 password=POSTGRES_PASSWORD,
-                connect_timeout=5
+                sslmode=POSTGRES_SSLMODE,
+                connect_timeout=10,
+                keepalives=1,
+                keepalives_idle=30,
+                keepalives_interval=10,
+                keepalives_count=5
             )
             self.pg_conn.autocommit = False
         return self.pg_conn

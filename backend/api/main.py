@@ -14,6 +14,7 @@ from common.config import (
     POSTGRES_DB,
     POSTGRES_USER,
     POSTGRES_PASSWORD,
+    POSTGRES_SSLMODE,
     CORS_ORIGINS
 )
 
@@ -43,14 +44,15 @@ app.add_middleware(
 )
 
 def get_db_connection():
-    """Retorna una conexión a PostgreSQL con timeout controlado."""
+    """Retorna una conexión a PostgreSQL con timeout y modo SSL controlado."""
     return psycopg2.connect(
         host=POSTGRES_HOST,
         port=POSTGRES_PORT,
         dbname=POSTGRES_DB,
         user=POSTGRES_USER,
         password=POSTGRES_PASSWORD,
-        connect_timeout=4
+        sslmode=POSTGRES_SSLMODE,
+        connect_timeout=10
     )
 
 @app.on_event("startup")

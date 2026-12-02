@@ -37,6 +37,7 @@ PG_PORT   = int(os.getenv("POSTGRES_PORT", "5432"))
 PG_DB     = os.getenv("POSTGRES_DB", "observatorio")
 PG_USER   = os.getenv("POSTGRES_USER", "observatorio")
 PG_PASS   = os.getenv("POSTGRES_PASSWORD", "observatorio_secret_pw")
+PG_SSLMODE = os.getenv("POSTGRES_SSLMODE", "prefer")
 KAFKA_BS  = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:29092")
 TOPIC     = os.getenv("KAFKA_TOPIC", "terremotos.live")
 TOPIC_REPLAY = os.getenv("KAFKA_REPLAY_TOPIC", "terremotos.replay")
@@ -46,6 +47,7 @@ def pg_conn():
     return psycopg2.connect(
         host=PG_HOST, port=PG_PORT, dbname=PG_DB,
         user=PG_USER, password=PG_PASS,
+        sslmode=PG_SSLMODE,
         cursor_factory=RealDictCursor
     )
 

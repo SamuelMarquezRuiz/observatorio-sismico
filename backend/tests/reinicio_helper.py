@@ -21,6 +21,7 @@ PG = dict(
     dbname=os.getenv("POSTGRES_DB", "observatorio"),
     user=os.getenv("POSTGRES_USER", "observatorio"),
     password=os.getenv("POSTGRES_PASSWORD", "observatorio_secret_pw"),
+    sslmode=os.getenv("POSTGRES_SSLMODE", "prefer"),
 )
 KAFKA = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "kafka:9092")
 TOPIC = os.getenv("KAFKA_TOPIC", "terremotos.live")

@@ -30,7 +30,8 @@ from common.config import (
     POSTGRES_PORT,
     POSTGRES_DB,
     POSTGRES_USER,
-    POSTGRES_PASSWORD
+    POSTGRES_PASSWORD,
+    POSTGRES_SSLMODE
 )
 from common.geo import get_catalogo
 
@@ -325,6 +326,7 @@ def main():
                 dbname=POSTGRES_DB,
                 user=POSTGRES_USER,
                 password=POSTGRES_PASSWORD,
+                sslmode=POSTGRES_SSLMODE,
                 connect_timeout=10
             )
             logger.info("Conexión con PostgreSQL establecida para carga histórica.")

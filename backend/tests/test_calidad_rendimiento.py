@@ -18,7 +18,8 @@ PG = dict(
     port=int(os.getenv("POSTGRES_PORT", "5432")),
     dbname=os.getenv("POSTGRES_DB", "observatorio"),
     user=os.getenv("POSTGRES_USER", "observatorio"),
-    password=os.getenv("POSTGRES_PASSWORD", "observatorio_secret_pw")
+    password=os.getenv("POSTGRES_PASSWORD", "observatorio_secret_pw"),
+    sslmode=os.getenv("POSTGRES_SSLMODE", "prefer")
 )
 
 def conn():
