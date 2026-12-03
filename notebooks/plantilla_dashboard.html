@@ -577,6 +577,14 @@ body:not(.sidebar-open) .sidebar-action-btn {
   transition: all 0.15s ease;
 }
 .top-item:hover { border-color: #38bdf8; background: #1e293b; }
+.top-item.active {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.14);
+  box-shadow: inset 3px 0 0 #38bdf8, 0 0 0 1px rgba(56, 189, 248, 0.25);
+}
+.top-item.active .top-place {
+  color: #38bdf8;
+}
 .mag-badge {
   display: grid; place-items: center; height: 32px; border-radius: 8px;
   font-weight: 800; font-size: 0.86rem; color: #0b0f19; font-variant-numeric: tabular-nums;
@@ -586,13 +594,41 @@ body:not(.sidebar-open) .sidebar-action-btn {
 
 .country-bars { display: flex; flex-direction: column; gap: 8px; }
 .c-row {
-  width: 100%; text-align: left; background: #0f172a; border: 1px solid transparent;
+  width: 100%; background: #0f172a; border: 1px solid transparent;
   padding: 6px 10px; border-radius: 8px;
-  display: grid; grid-template-columns: 125px 1fr 52px; gap: 10px; align-items: center;
+  display: flex; align-items: center; gap: 6px;
   transition: all 0.15s ease;
 }
 .c-row:hover { border-color: #334155; background: #1e293b; }
-.c-row.active { border-color: #38bdf8; background: rgba(56, 189, 248, 0.12); }
+.c-row.active {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.14);
+  box-shadow: inset 3px 0 0 #38bdf8, 0 0 0 1px rgba(56, 189, 248, 0.25);
+}
+.c-row.active .c-name { color: #38bdf8; }
+.c-main {
+  flex: 1; min-width: 0; background: none; border: none; padding: 0; text-align: left;
+  display: grid; grid-template-columns: 125px 1fr 48px; gap: 10px; align-items: center;
+}
+.c-clear {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+.c-clear:hover {
+  background: rgba(239, 68, 68, 0.25);
+  border-color: #ef4444;
+  color: #fecaca;
+}
 .c-name { font-size: 0.82rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #cbd5e1; }
 .c-track { height: 12px; background: #1e293b; border-radius: 6px; overflow: hidden; }
 .c-fill { height: 100%; background: linear-gradient(90deg, #38bdf8 0%, #0d9488 100%); border-radius: 6px; }
@@ -925,7 +961,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       <article class="card">
         <div class="card-head">
           <h2>Mayores terremotos</h2>
-          <span class="card-note">Pulsa uno para ir al mapa</span>
+          <span class="card-note">Clic para enfocar / centrar</span>
         </div>
         <div class="top-list" id="top-quakes"></div>
       </article>
@@ -1096,6 +1132,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     sortDir: -1,
     page: 0,
     pageSize: 50,
+    selectedQuake: null,
   };
 
   // Metadatos y Acerca de
@@ -1205,7 +1242,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       return `<option value="${m}">${MESES_ES[Number(mo) - 1]} ${y}</option>`;
     }).join('');
 
-  function getFiltered() {
+  function getFiltered(ignorePais = false) {
     const res = [];
     for (let i = 0; i < N; i++) {
       if (D.mag[i] < state.magMin) continue;
@@ -1214,8 +1251,10 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
         const c = D.cont[i] >= 0 ? D.continentes[D.cont[i]] : 'Oceánico / Sin asignar';
         if (c !== state.cont) continue;
       }
-      if (state.pais === 'none' && D.pais[i] >= 0) continue;
-      if (state.pais !== 'all' && state.pais !== 'none' && D.pais[i] !== Number(state.pais)) continue;
+      if (!ignorePais) {
+        if (state.pais === 'none' && D.pais[i] >= 0) continue;
+        if (state.pais !== 'all' && state.pais !== 'none' && D.pais[i] !== Number(state.pais)) continue;
+      }
       if (state.mes !== 'all' && MES_ARR[i] !== state.mes) continue;
       res.push(i);
     }
@@ -1317,7 +1356,18 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     if (bounds.isValid()) map.fitBounds(bounds.pad(0.15), { maxZoom: 6 });
   }
 
+  let popupTimer = null;
+  function syncSelectedQuakeUI() {
+    $$('#top-quakes .top-item').forEach(btn => {
+      const isAct = state.selectedQuake !== null && Number(btn.dataset.idx) === state.selectedQuake;
+      btn.classList.toggle('active', isAct);
+      btn.setAttribute('aria-pressed', String(isAct));
+    });
+  }
+
   function focusEvent(i) {
+    state.selectedQuake = i;
+    syncSelectedQuakeUI();
     if (state.tab !== 'mapa') switchTab('mapa');
     if (state.mapMode !== 'pts') {
       state.mapMode = 'pts';
@@ -1325,8 +1375,13 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       renderMap(currentIdx);
     }
     map.flyTo([D.lat[i], D.lon[i]], 5, { duration: 0.6 });
+    clearTimeout(popupTimer);
     const mk = markerById.get(i);
-    if (mk) setTimeout(() => mk.openPopup(), 350);
+    if (mk) {
+      popupTimer = setTimeout(() => {
+        if (state.selectedQuake === i) mk.openPopup();
+      }, 350);
+    }
   }
 
   function renderKPIs(idx) {
@@ -1384,7 +1439,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     const top10 = idx.slice(-10).reverse();
     $('#top-quakes').innerHTML = top10.length ? top10.map(i => {
       const pais = D.pais[i] >= 0 ? ` · ${esc(D.paises[D.pais[i]])}` : '';
-      return `<button type="button" class="top-item" data-idx="${i}">
+      const isAct = state.selectedQuake === i;
+      return `<button type="button" class="top-item ${isAct ? 'active' : ''}" data-idx="${i}" aria-pressed="${isAct}">
         <span class="mag-badge" style="background:${magColor(D.mag[i])}">M ${fmtDec(D.mag[i])}</span>
         <div style="min-width:0">
           <div class="top-place">${esc(D.lugar[i] || 'Sin descripción')}</div>
@@ -1393,18 +1449,29 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       </button>`;
     }).join('') : '<div class="card-note">Sin eventos con los filtros actuales.</div>';
 
+    const countryIdx = state.pais !== 'all' ? getFiltered(true) : idx;
     const pMap = new Map();
-    for (const i of idx) if (D.pais[i] >= 0) pMap.set(D.pais[i], (pMap.get(D.pais[i]) || 0) + 1);
+    for (const i of countryIdx) if (D.pais[i] >= 0) pMap.set(D.pais[i], (pMap.get(D.pais[i]) || 0) + 1);
     const topP = [...pMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+    if (state.pais !== 'all' && state.pais !== 'none') {
+      const selPi = Number(state.pais);
+      if (pMap.has(selPi) && !topP.some(([pi]) => pi === selPi)) {
+        topP.push([selPi, pMap.get(selPi)]);
+      }
+    }
     const maxP = topP.length ? topP[0][1] : 1;
     $('#top-countries').innerHTML = topP.length ? topP.map(([pi, cnt]) => {
       const w = Math.round((100 * cnt) / maxP);
-      const act = String(state.pais) === String(pi) ? 'active' : '';
-      return `<button type="button" class="c-row ${act}" data-pais="${pi}">
-        <span class="c-name">${esc(D.paises[pi])}</span>
-        <span class="c-track"><span class="c-fill" style="width:${w}%"></span></span>
-        <span class="c-num">${fmtInt(cnt)}</span>
-      </button>`;
+      const isAct = String(state.pais) === String(pi);
+      const paisName = esc(D.paises[pi]);
+      return `<div class="c-row ${isAct ? 'active' : ''}">
+        <button type="button" class="c-main" data-pais="${pi}" aria-pressed="${isAct}">
+          <span class="c-name">${paisName}</span>
+          <span class="c-track"><span class="c-fill" style="width:${w}%"></span></span>
+          <span class="c-num">${fmtInt(cnt)}</span>
+        </button>
+        ${isAct ? `<button type="button" class="c-clear" aria-label="Deseleccionar ${paisName}" title="Deseleccionar país"><svg viewBox="0 0 20 20" fill="currentColor" width="13" height="13" aria-hidden="true"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></button>` : ''}
+      </div>`;
     }).join('') : '<div class="card-note">No hay países asignados en este subconjunto.</div>';
   }
 
@@ -1641,6 +1708,10 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   let currentIdx = [];
   function updateAll(recenterMap = false) {
     currentIdx = getFiltered();
+    if (state.selectedQuake !== null && !currentIdx.includes(state.selectedQuake)) {
+      state.selectedQuake = null;
+      clearTimeout(popupTimer);
+    }
     const hasFilters = state.magMin > -99 || state.prof !== 'all' || state.cont !== 'all' || state.pais !== 'all' || state.mes !== 'all';
     $('#btn-clear').classList.toggle('active', hasFilters);
     railFiltersBtn?.classList.toggle('has-filters', hasFilters);
@@ -1665,6 +1736,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   $('#f-mes').addEventListener('change', e => { state.mes = e.target.value; state.page = 0; updateAll(); });
   $('#btn-clear').addEventListener('click', () => {
     state.magMin = -99; state.prof = 'all'; state.cont = 'all'; state.pais = 'all'; state.mes = 'all'; state.page = 0;
+    state.selectedQuake = null;
+    clearTimeout(popupTimer);
     $$('#f-mag button').forEach(x => x.setAttribute('aria-pressed', String(Number(x.dataset.v) === -99)));
     $('#f-prof').value = 'all'; $('#f-cont').value = 'all'; $('#f-pais').value = 'all'; $('#f-mes').value = 'all';
     updateAll(true);
@@ -1677,14 +1750,35 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     $$('#map-mode button[data-mode]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.mode === state.mapMode)));
     renderMap(currentIdx);
   });
-  $('#btn-center').addEventListener('click', () => fitFiltered(currentIdx));
+  $('#btn-center').addEventListener('click', () => {
+    state.selectedQuake = null;
+    clearTimeout(popupTimer);
+    map.closePopup();
+    syncSelectedQuakeUI();
+    fitFiltered(currentIdx);
+  });
 
   $('#top-quakes').addEventListener('click', e => {
     const b = e.target.closest('.top-item'); if (!b) return;
-    focusEvent(Number(b.dataset.idx));
+    const idx = Number(b.dataset.idx);
+    if (state.selectedQuake === idx) {
+      state.selectedQuake = null;
+      clearTimeout(popupTimer);
+      map.closePopup();
+      syncSelectedQuakeUI();
+      fitFiltered(currentIdx);
+    } else {
+      focusEvent(idx);
+    }
   });
   $('#top-countries').addEventListener('click', e => {
-    const b = e.target.closest('.c-row'); if (!b) return;
+    if (e.target.closest('.c-clear')) {
+      state.pais = 'all';
+      $('#f-pais').value = 'all';
+      state.page = 0; updateAll(true);
+      return;
+    }
+    const b = e.target.closest('.c-main'); if (!b) return;
     const p = b.dataset.pais;
     state.pais = String(state.pais) === String(p) ? 'all' : p;
     $('#f-pais').value = state.pais;
