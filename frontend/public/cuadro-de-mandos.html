@@ -563,18 +563,31 @@ body:not(.sidebar-open) .sidebar-action-btn {
 }
 
 .side-stack { display: flex; flex-direction: column; gap: 20px; }
-.top-list { display: flex; flex-direction: column; gap: 6px; max-height: 295px; overflow: auto; }
+.top-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 295px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 10px;
+  margin-right: -10px;
+  scrollbar-gutter: stable;
+}
 .top-item {
-  width: 100%; text-align: left;
+  width: 100%;
   background: #0f172a;
   border: 1px solid #1e293b;
   border-radius: 10px;
   padding: 8px 12px;
-  display: grid;
-  grid-template-columns: 52px 1fr;
-  gap: 10px;
+  display: flex;
   align-items: center;
+  gap: 8px;
   transition: all 0.15s ease;
+}
+.top-main {
+  flex: 1; min-width: 0; background: none; border: none; padding: 0; text-align: left;
+  display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: center;
 }
 .top-item:hover { border-color: #38bdf8; background: #1e293b; }
 .top-item.active {
@@ -1358,10 +1371,13 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 
   let popupTimer = null;
   function syncSelectedQuakeUI() {
-    $$('#top-quakes .top-item').forEach(btn => {
-      const isAct = state.selectedQuake !== null && Number(btn.dataset.idx) === state.selectedQuake;
-      btn.classList.toggle('active', isAct);
-      btn.setAttribute('aria-pressed', String(isAct));
+    $$('#top-quakes .top-item').forEach(row => {
+      const isAct = state.selectedQuake !== null && Number(row.dataset.idx) === state.selectedQuake;
+      row.classList.toggle('active', isAct);
+      const mainBtn = row.querySelector('.top-main');
+      if (mainBtn) mainBtn.setAttribute('aria-pressed', String(isAct));
+      const clearBtn = row.querySelector('.c-clear');
+      if (clearBtn) clearBtn.hidden = !isAct;
     });
   }
 
@@ -1440,13 +1456,16 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     $('#top-quakes').innerHTML = top10.length ? top10.map(i => {
       const pais = D.pais[i] >= 0 ? ` · ${esc(D.paises[D.pais[i]])}` : '';
       const isAct = state.selectedQuake === i;
-      return `<button type="button" class="top-item ${isAct ? 'active' : ''}" data-idx="${i}" aria-pressed="${isAct}">
-        <span class="mag-badge" style="background:${magColor(D.mag[i])}">M ${fmtDec(D.mag[i])}</span>
-        <div style="min-width:0">
-          <div class="top-place">${esc(D.lugar[i] || 'Sin descripción')}</div>
-          <div class="top-meta">${fmtDia(D.t[i])} · ${fmtDec(D.dep[i], 0)} km${pais}</div>
-        </div>
-      </button>`;
+      return `<div class="top-item ${isAct ? 'active' : ''}" data-idx="${i}">
+        <button type="button" class="top-main" data-idx="${i}" aria-pressed="${isAct}">
+          <span class="mag-badge" style="background:${magColor(D.mag[i])}">M ${fmtDec(D.mag[i])}</span>
+          <div style="min-width:0">
+            <div class="top-place">${esc(D.lugar[i] || 'Sin descripción')}</div>
+            <div class="top-meta">${fmtDia(D.t[i])} · ${fmtDec(D.dep[i], 0)} km${pais}</div>
+          </div>
+        </button>
+        <button type="button" class="c-clear" aria-label="Deseleccionar terremoto" title="Deseleccionar terremoto" ${isAct ? '' : 'hidden'}><svg viewBox="0 0 20 20" fill="currentColor" width="13" height="13" aria-hidden="true"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></button>
+      </div>`;
     }).join('') : '<div class="card-note">Sin eventos con los filtros actuales.</div>';
 
     const countryIdx = state.pais !== 'all' ? getFiltered(true) : idx;
@@ -1759,7 +1778,15 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   });
 
   $('#top-quakes').addEventListener('click', e => {
-    const b = e.target.closest('.top-item'); if (!b) return;
+    if (e.target.closest('.c-clear')) {
+      state.selectedQuake = null;
+      clearTimeout(popupTimer);
+      map.closePopup();
+      syncSelectedQuakeUI();
+      fitFiltered(currentIdx);
+      return;
+    }
+    const b = e.target.closest('.top-main'); if (!b) return;
     const idx = Number(b.dataset.idx);
     if (state.selectedQuake === idx) {
       state.selectedQuake = null;
