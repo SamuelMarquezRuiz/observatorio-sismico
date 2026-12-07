@@ -909,7 +909,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   <h3>Notas y límites de los datos</h3>
   <ul>
     <li>El histórico de 2025 recoge eventos del catálogo USGS con magnitud ≥ 4,0; el modo directo recoge todas las magnitudes.</li>
-    <li>Los sismos marítimos o fuera de los polígonos de Natural Earth aparecen como «Sin país asignado».</li>
+    <li>Los sismos marítimos o fuera de los polígonos de Natural Earth aparecen como «En el mar / Aguas internacionales».</li>
     <li>Conviven distintas escalas de magnitud (mb, mww, ml…), por lo que las comparaciones entre eventos son orientativas.</li>
     <li>Las fechas y horas se muestran en UTC.</li>
   </ul>
@@ -1245,7 +1245,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     [...contCounts.entries()].sort((a, b) => b[1] - a[1])
       .map(([c, n]) => `<option value="${esc(c)}">${esc(c)} (${fmtInt(n)})</option>`).join('');
 
-  $('#f-pais').innerHTML = '<option value="all">Todos los países</option><option value="none">Sin país asignado (mar)</option>' +
+  $('#f-pais').innerHTML = '<option value="all">Todos los países</option><option value="none">En el mar / Aguas internacionales</option>' +
     [...paisCounts.entries()].sort((a, b) => b[1] - a[1])
       .map(([pi, n]) => `<option value="${pi}">${esc(D.paises[pi])} (${fmtInt(n)})</option>`).join('');
 
@@ -1341,7 +1341,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       const mag = D.mag[i];
       const radius = Math.max(2.6, Math.min(13, (mag - 3.2) * 2.2));
       const color = magColor(mag);
-      const paisTxt = D.pais[i] >= 0 ? D.paises[D.pais[i]] : 'Océano / Sin país';
+      const paisTxt = D.pais[i] >= 0 ? D.paises[D.pais[i]] : 'En el mar / Aguas internacionales';
       const mk = L.circleMarker([D.lat[i], D.lon[i]], {
         renderer: canvasRenderer,
         radius,
@@ -1665,7 +1665,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     $('#pg-next').disabled = state.page >= totalPages - 1;
 
     $('#tbl-body').innerHTML = slice.length ? slice.map(i => {
-      const pais = D.pais[i] >= 0 ? D.paises[D.pais[i]] : 'Sin país asignado';
+      const pais = D.pais[i] >= 0 ? D.paises[D.pais[i]] : 'En el mar / Aguas internacionales';
       const cont = D.cont[i] >= 0 ? D.continentes[D.cont[i]] : 'Oceánico / Sin asignar';
       const mt = D.mt[i] >= 0 ? D.magTypes[D.mt[i]] : 'nd';
       return `<tr data-idx="${i}">
@@ -1693,7 +1693,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
         D.lat[i],
         D.lon[i],
         q(D.lugar[i]),
-        q(D.pais[i] >= 0 ? D.paises[D.pais[i]] : 'Sin pais'),
+        q(D.pais[i] >= 0 ? D.paises[D.pais[i]] : 'En el mar / Aguas internacionales'),
         q(D.cont[i] >= 0 ? D.continentes[D.cont[i]] : 'Oceanico'),
         q(D.mt[i] >= 0 ? D.magTypes[D.mt[i]] : 'nd'),
       ].join(','));
