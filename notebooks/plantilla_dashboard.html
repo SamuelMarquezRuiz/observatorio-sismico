@@ -460,6 +460,101 @@ body:not(.sidebar-open) .sidebar-action-btn {
   color: #fecaca;
   background: rgba(153, 27, 27, 0.35);
 }
+.range-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+.range-sep { color: #64748b; font-size: 0.8rem; text-align: center; }
+.range-input {
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 4px 8px;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #f1f5f9;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+.range-input:focus {
+  outline: none;
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+}
+
+/* ==========================================================================
+   2B. Cabecera Principal y Barra de Contexto Global
+   ========================================================================== */
+.dash-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #1e293b;
+}
+.dash-title-group h1 {
+  margin: 0;
+  font-size: 1.38rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #f1f5f9;
+}
+.dash-sub {
+  margin: 3px 0 0;
+  font-size: 0.82rem;
+  color: #94a3b8;
+}
+.context-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ctx-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #131b2e;
+  border: 1px solid #1e293b;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+}
+.ctx-pill strong { color: #38bdf8; }
+.ctx-filters {
+  font-size: 0.78rem;
+  color: #cbd5e1;
+  background: #0f172a;
+  border: 1px solid #334155;
+  padding: 5px 11px;
+  border-radius: 9999px;
+}
+.ctx-filters.filtered {
+  border-color: #38bdf8;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.10);
+}
+.btn-hdr {
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(239, 68, 68, 0.55);
+  color: #fecaca;
+  border-radius: 9999px;
+  padding: 5px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.btn-hdr:hover {
+  background: rgba(239, 68, 68, 0.28);
+  border-color: #ef4444;
+}
 
 /* ==========================================================================
    3. KPIs
@@ -745,6 +840,19 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .leaflet-control-layers-separator {
   border-top: 1px solid #1e293b !important;
 }
+.leaflet-tooltip.quake-tooltip {
+  background: #0f172a !important;
+  color: #f1f5f9 !important;
+  border: 1px solid #38bdf8 !important;
+  border-radius: 8px !important;
+  padding: 7px 10px !important;
+  font-size: 0.8rem !important;
+  line-height: 1.4 !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55) !important;
+}
+.leaflet-tooltip-top.quake-tooltip::before {
+  border-top-color: #38bdf8 !important;
+}
 
 /* Pie de página igual al frontend */
 .app-footer {
@@ -815,17 +923,11 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 
   <div class="sidebar-body">
     <nav class="nav-tabs" role="tablist" aria-label="Vistas del cuadro de mandos">
-      <button class="tab-btn" type="button" role="tab" data-tab="mapa" aria-selected="true" title="Resumen y Mapa">
+      <button class="tab-btn" type="button" role="tab" data-tab="mapa" aria-selected="true" title="Cuadro de Mandos">
         <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18" aria-hidden="true">
           <path fill-rule="evenodd" d="M12 1.586l-4 4v12.828l4-4V1.586zM3.707 3.293A1 1 0 002 4v10a1 1 0 00.293.707L6 18.414V5.586L3.707 3.293zM17.707 5.293L14 1.586v12.828l2.293 2.293A1 1 0 0018 16V6a1 1 0 00-.293-.707z" clip-rule="evenodd" />
         </svg>
-        <span class="sidebar-text">Resumen y Mapa</span>
-      </button>
-      <button class="tab-btn" type="button" role="tab" data-tab="tendencias" aria-selected="false" title="Tendencias y Perfiles">
-        <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18" aria-hidden="true">
-          <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zm6-4a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zm6-3a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
-        </svg>
-        <span class="sidebar-text">Tendencias y Perfiles</span>
+        <span class="sidebar-text">Cuadro de Mandos</span>
       </button>
       <button class="tab-btn" type="button" role="tab" data-tab="tabla" aria-selected="false" title="Tabla de Eventos">
         <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18" aria-hidden="true">
@@ -852,8 +954,13 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       </div>
 
       <div class="filter-group">
-        <span class="filter-label">Magnitud mínima</span>
+        <span class="filter-label">Rango de magnitud</span>
         <div class="seg-pills" id="f-mag"></div>
+        <div class="range-row">
+          <input class="range-input" id="f-mag-min" type="number" min="0" max="10" step="0.5" placeholder="Mín" aria-label="Magnitud mínima exacta">
+          <span class="range-sep">–</span>
+          <input class="range-input" id="f-mag-max" type="number" min="0" max="10" step="0.5" placeholder="Máx" aria-label="Magnitud máxima exacta">
+        </div>
       </div>
       <div class="filter-group">
         <label for="f-prof">Profundidad</label>
@@ -920,6 +1027,21 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 
 <div class="page-content">
 <main class="container">
+  <header class="dash-header">
+    <div class="dash-title-group">
+      <h1>Observatorio de Actividad Sísmica · Cuadro de Mandos</h1>
+      <p class="dash-sub" id="dash-sub">Protección Civil y vigilancia sismológica</p>
+    </div>
+    <div class="context-bar">
+      <span class="ctx-pill">
+        <span class="pill-dot" aria-hidden="true"></span>
+        <span><strong id="hdr-vis-count">0</strong> de <strong id="hdr-tot-count">0</strong> eventos</span>
+      </span>
+      <span class="ctx-filters" id="hdr-active-filters">Vista global sin filtros</span>
+      <button type="button" class="btn-hdr" id="btn-hdr-clear" hidden>Limpiar filtros</button>
+    </div>
+  </header>
+
   <section class="kpi-grid" aria-label="Indicadores principales">
     <article class="kpi-card accent">
       <div class="kpi-title">Eventos filtrados</div>
@@ -948,13 +1070,13 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     </article>
   </section>
 
-  <!-- PESTAÑA 1: RESUMEN Y MAPA -->
+  <!-- ZONA CENTRAL EN Z: MAPA PRINCIPAL + PANELES LATERALES -->
   <section id="tab-mapa" class="grid-main">
     <article class="card">
       <div class="card-head">
         <div>
-          <h2>Distribución espacial</h2>
-          <div class="card-note">Color por rango de magnitud; tamaño proporcional al sismo.</div>
+          <h2>Concentración sísmica en límites de placa y focos críticos</h2>
+          <div class="card-note">Escala semántica por magnitud; pasa el ratón para detalle rápido o haz clic para fijar.</div>
         </div>
         <div class="seg-pills" id="map-mode">
           <button type="button" data-mode="pts" aria-pressed="true">Marcadores</button>
@@ -963,9 +1085,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
         </div>
       </div>
       <div class="legend-row">
-        <span class="leg-item"><i class="leg-dot" style="background:#38bdf8;color:#38bdf8"></i>&lt; 4,5</span>
-        <span class="leg-item"><i class="leg-dot" style="background:#0ea5e9;color:#0ea5e9"></i>4,5 – 4,9</span>
-        <span class="leg-item"><i class="leg-dot" style="background:#fbbf24;color:#fbbf24"></i>5,0 – 5,9</span>
+        <span class="leg-item"><i class="leg-dot" style="background:#64748b;color:#64748b"></i>&lt; 4,0</span>
+        <span class="leg-item"><i class="leg-dot" style="background:#38bdf8;color:#38bdf8"></i>4,0 – 4,9</span>
+        <span class="leg-item"><i class="leg-dot" style="background:#f59e0b;color:#f59e0b"></i>5,0 – 5,9</span>
         <span class="leg-item"><i class="leg-dot" style="background:#f97316;color:#f97316"></i>6,0 – 6,9</span>
         <span class="leg-item"><i class="leg-dot" style="background:#ef4444;color:#ef4444"></i>≥ 7,0</span>
       </div>
@@ -975,14 +1097,14 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     <aside class="side-stack">
       <article class="card">
         <div class="card-head">
-          <h2>Mayores terremotos</h2>
+          <h2>Eventos de mayor magnitud</h2>
           <span class="card-note">Clic para enfocar / centrar</span>
         </div>
         <div class="top-list" id="top-quakes"></div>
       </article>
       <article class="card">
         <div class="card-head">
-          <h2>Top países afectados</h2>
+          <h2>Países terrestres con mayor actividad</h2>
           <span class="card-note">Clic para filtrar</span>
         </div>
         <div class="country-bars" id="top-countries"></div>
@@ -990,12 +1112,12 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     </aside>
   </section>
 
-  <!-- PESTAÑA 2: TENDENCIAS Y PERFILES -->
-  <section id="tab-tendencias" class="charts-grid" hidden>
+  <!-- ZONA INFERIOR EN Z: DESGLOSES ANALÍTICOS -->
+  <section id="tab-tendencias" class="charts-grid">
     <article class="card">
       <div class="card-head">
         <div>
-          <h2>Evolución temporal</h2>
+          <h2>Evolución temporal y picos de actividad</h2>
           <div class="card-note" id="note-serie">Actividad diaria y media móvil de 7 días</div>
         </div>
         <div class="seg-pills" id="serie-mode">
@@ -1009,7 +1131,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     <article class="card">
       <div class="card-head">
         <div>
-          <h2 id="title-hist">Histograma de magnitud</h2>
+          <h2 id="title-hist">Distribución de energía por magnitud (pasos de 0,5)</h2>
           <div class="card-note" id="note-hist">Distribución continua en intervalos uniformes de 0,5</div>
         </div>
         <div class="seg-pills" id="hist-mode">
@@ -1023,7 +1145,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     <article class="card">
       <div class="card-head">
         <div>
-          <h2>Perfil de profundidad por continente</h2>
+          <h2>Predominio de focos superficiales (&lt; 70 km) por continente</h2>
           <div class="card-note">Superficial (&lt;70 km), intermedia (70–300 km) y profunda (&gt;300 km)</div>
         </div>
       </div>
@@ -1033,7 +1155,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     <article class="card">
       <div class="card-head">
         <div>
-          <h2 id="title-aux">Actividad por hora UTC</h2>
+          <h2 id="title-aux">Actividad por franja horaria UTC</h2>
           <div class="card-note" id="note-aux">Reparto horario de ocurrencia (00–23 UTC)</div>
         </div>
         <div class="seg-pills" id="aux-mode">
@@ -1111,8 +1233,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     return `${String(dt.getUTCDate()).padStart(2, '0')}/${String(dt.getUTCMonth() + 1).padStart(2, '0')}/${dt.getUTCFullYear()}`;
   };
   const MESES_ES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-  const magColor = m => m >= 7 ? '#ef4444' : m >= 6 ? '#f97316' : m >= 5 ? '#fbbf24' : m >= 4.5 ? '#0ea5e9' : '#38bdf8';
+  const magColor = m => m >= 7 ? '#ef4444' : m >= 6 ? '#f97316' : m >= 5 ? '#f59e0b' : m >= 4 ? '#38bdf8' : '#64748b';
   const profBand = d => d < 70 ? 'sup' : d <= 300 ? 'int' : 'pro';
+  const profLabel = d => d < 70 ? 'Superficial' : d <= 300 ? 'Intermedia' : 'Profunda';
   const mediana = arr => {
     if (!arr.length) return 0;
     const s = Float64Array.from(arr).sort();
@@ -1150,6 +1273,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   const state = {
     tab: 'mapa',
     magMin: -99,
+    magMax: 99,
     prof: 'all',
     cont: 'all',
     pais: 'all',
@@ -1166,10 +1290,13 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     selectedQuake: null,
   };
 
-  // Metadatos y Acerca de
+  // Metadatos, Cabecera y Acerca de
   const subMeta = $('#sub-meta');
   if (subMeta) subMeta.textContent = `${D.meta.etiqueta} · ${D.meta.periodo} · ${D.meta.fuente}`;
+  const dashSub = $('#dash-sub');
+  if (dashSub) dashSub.textContent = `Protección Civil y vigilancia sismológica · ${D.meta.etiqueta} (${D.meta.periodo}) · ${D.meta.fuente}`;
   $('#tot-count').textContent = fmtInt(N);
+  $('#hdr-tot-count').textContent = fmtInt(N);
   if (D.meta.autor) $('#about-sign').textContent = `${D.meta.autor} · Proyecto Observatorio Sísmico`;
   const aboutBtn = $('#btn-about'), aboutPop = $('#about-pop');
   aboutBtn.addEventListener('click', e => {
@@ -1211,7 +1338,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       map.invalidateSize();
-      if (state.tab === 'tendencias') {
+      if (state.tab === 'mapa') {
         Object.values(charts).forEach(c => c.resize());
       }
     }, 270);
@@ -1282,7 +1409,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     const res = [];
     const targetMes = overrideMes !== null ? overrideMes : state.mes;
     for (let i = 0; i < N; i++) {
-      if (D.mag[i] < state.magMin) continue;
+      if (D.mag[i] < state.magMin || D.mag[i] > state.magMax) continue;
       if (state.prof !== 'all' && profBand(D.dep[i]) !== state.prof) continue;
       if (state.cont !== 'all') {
         const c = D.cont[i] >= 0 ? D.continentes[D.cont[i]] : 'Oceánico / Sin asignar';
@@ -1324,7 +1451,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   const canvasRenderer = L.canvas({ padding: 0.5 });
   const markersLayer = L.layerGroup().addTo(map);
   const tectonicPlates = L.geoJSON(undefined, {
-    style: { color: '#f97316', weight: 1.3, opacity: 0.55, dashArray: '4 4' },
+    style: { color: '#64748b', weight: 1.2, opacity: 0.48, dashArray: '4 4' },
   }).addTo(map);
 
   L.control.layers(
@@ -1366,6 +1493,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       const radius = Math.max(2.6, Math.min(13, (mag - 3.2) * 2.2));
       const color = magColor(mag);
       const paisTxt = D.pais[i] >= 0 ? D.paises[D.pais[i]] : 'En el mar / Aguas internacionales';
+      const lugarTxt = D.lugar[i] || 'Sin descripción';
+      const fechaTxt = `${fmtFecha(D.t[i])} UTC`;
+      const profTxt = `${fmtDec(D.dep[i], 1)} km (${profLabel(D.dep[i])})`;
       const mk = L.circleMarker([D.lat[i], D.lon[i]], {
         renderer: canvasRenderer,
         radius,
@@ -1373,10 +1503,15 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
         fillColor: color,
         fillOpacity: mag >= 6 ? 0.85 : 0.62,
         weight: mag >= 6.5 ? 1.4 : 0.7,
-      }).bindPopup(
-        `<strong>M ${fmtDec(mag)}</strong> · ${fmtDec(D.dep[i], 1)} km<br>` +
-        `${esc(D.lugar[i] || 'Sin descripción')}<br>` +
-        `<span style="color:#94a3b8">${esc(paisTxt)} · ${fmtFecha(D.t[i])} UTC</span>`
+      }).bindTooltip(
+        `<strong>M ${fmtDec(mag)}</strong> · ${esc(profTxt)}<br>` +
+        `${esc(lugarTxt)} (${esc(paisTxt)})<br>` +
+        `<span style="color:#94a3b8">${fechaTxt}</span>`,
+        { direction: 'top', opacity: 0.96, className: 'quake-tooltip' }
+      ).bindPopup(
+        `<strong>M ${fmtDec(mag)}</strong> · ${esc(profTxt)}<br>` +
+        `${esc(lugarTxt)}<br>` +
+        `<span style="color:#94a3b8">${esc(paisTxt)} · ${fechaTxt}</span>`
       );
       mk.addTo(markersLayer);
       markerById.set(i, mk);
@@ -1463,7 +1598,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     const profMedia = sumProf / n;
     const pctSup = (100 * sup) / n;
     const pctTierra = (100 * conPais) / n;
-    const hasFilters = state.magMin > -99 || state.prof !== 'all' || state.cont !== 'all' || state.pais !== 'all' || state.mes !== 'all';
+    const hasFilters = state.magMin > -99 || state.magMax < 99 || state.prof !== 'all' || state.cont !== 'all' || state.pais !== 'all' || state.mes !== 'all';
 
     let totalSub = '';
     if (state.mes !== 'all') {
@@ -1561,19 +1696,134 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     }).join('') : '<div class="card-note">No hay países asignados en este subconjunto.</div>';
   }
 
-  // Gráficas Chart.js con paleta Tectonic Dark
+  // Gráficas Chart.js con paleta semántica Tectonic Dark (<= 5 colores) y etiquetas directas
   Chart.defaults.color = '#94a3b8';
   Chart.defaults.borderColor = '#1e293b';
   Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
-  const charts = {};
 
+  const directLabelsPlugin = {
+    id: 'directLabels',
+    afterDatasetsDraw(chart) {
+      const dl = chart.options.plugins?.directLabels;
+      if (!dl || dl.enabled === false) return;
+      const { ctx } = chart;
+      ctx.save();
+      ctx.font = '600 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+
+      if (dl.mode === 'barV') {
+        const meta = chart.getDatasetMeta(0);
+        const vals = chart.data.datasets[0].data;
+        ctx.fillStyle = '#cbd5e1';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        const step = vals.length > 14 ? 2 : 1;
+        let maxIdx = 0;
+        for (let i = 1; i < vals.length; i++) if (vals[i] > vals[maxIdx]) maxIdx = i;
+        meta.data.forEach((bar, i) => {
+          const v = vals[i];
+          if (!v) return;
+          if (step === 1 || i % 2 === 0 || i === maxIdx) {
+            ctx.fillText(fmtInt(v), bar.x, bar.y - 4);
+          }
+        });
+      } else if (dl.mode === 'barH') {
+        const meta = chart.getDatasetMeta(0);
+        const vals = chart.data.datasets[0].data;
+        ctx.fillStyle = '#cbd5e1';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        meta.data.forEach((bar, i) => {
+          if (vals[i] > 0) ctx.fillText(fmtInt(vals[i]), bar.x + 6, bar.y);
+        });
+      } else if (dl.mode === 'barHStacked') {
+        const dsets = chart.data.datasets;
+        const lastMeta = chart.getDatasetMeta(dsets.length - 1);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        lastMeta.data.forEach((bar, i) => {
+          let sum = 0;
+          for (const ds of dsets) sum += Number(ds.data[i] || 0);
+          if (sum > 0) ctx.fillText(fmtInt(sum), bar.x + 6, bar.y);
+        });
+      } else if (dl.mode === 'lineMonth') {
+        const meta = chart.getDatasetMeta(0);
+        const vals = chart.data.datasets[0].data;
+        if (vals.length <= 14) {
+          ctx.fillStyle = '#cbd5e1';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          meta.data.forEach((pt, i) => {
+            ctx.fillText(fmtInt(vals[i]), pt.x, pt.y - 7);
+          });
+        }
+      } else if (dl.mode === 'linePeak') {
+        const meta = chart.getDatasetMeta(0);
+        const vals = chart.data.datasets[0].data;
+        if (vals.length) {
+          let maxIdx = 0;
+          for (let i = 1; i < vals.length; i++) if (vals[i] > vals[maxIdx]) maxIdx = i;
+          const pt = meta.data[maxIdx];
+          if (pt && vals[maxIdx] > 0) {
+            ctx.fillStyle = '#f59e0b';
+            ctx.textAlign = maxIdx > vals.length * 0.8 ? 'right' : maxIdx < vals.length * 0.15 ? 'left' : 'center';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText(`Pico: ${fmtInt(vals[maxIdx])}`, pt.x, pt.y - 6);
+          }
+        }
+      } else if (dl.mode === 'doughnutPct') {
+        const meta = chart.getDatasetMeta(0);
+        const vals = chart.data.datasets[0].data;
+        const tot = vals.reduce((a, b) => a + b, 0) || 1;
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        meta.data.forEach((arc, i) => {
+          const pct = (100 * vals[i]) / tot;
+          if (pct >= 4) {
+            const pos = arc.tooltipPosition();
+            ctx.fillText(`${fmtDec(pct)}%`, pos.x, pos.y);
+          }
+        });
+      }
+      ctx.restore();
+    },
+  };
+  Chart.register(directLabelsPlugin);
+
+  const charts = {};
   function upsertChart(key, canvasId, config) {
     if (charts[key]) charts[key].destroy();
     charts[key] = new Chart(document.getElementById(canvasId), config);
   }
 
+  function chartTooltip(totalN, unit = 'sismos') {
+    return {
+      backgroundColor: '#0f172a',
+      borderColor: '#334155',
+      borderWidth: 1,
+      padding: 10,
+      titleColor: '#f1f5f9',
+      bodyColor: '#cbd5e1',
+      callbacks: {
+        label(ctx) {
+          const v = Number(ctx.parsed?.y ?? ctx.parsed?.x ?? ctx.parsed ?? 0);
+          const lbl = ctx.dataset?.label || ctx.label || '';
+          if (lbl.includes('Media móvil')) return `${lbl}: ${fmtDec(v, 1)} sismos/día`;
+          const pct = totalN > 0 ? (100 * v) / totalN : 0;
+          return `${lbl ? lbl + ': ' : ''}${fmtInt(v)} ${unit} (${fmtDec(pct)}%)`;
+        },
+      },
+    };
+  }
+
   function renderCharts(idx) {
-    if (state.tab !== 'tendencias') return;
+    if (state.tab !== 'mapa') return;
+    const nTotal = idx.length;
+    const gridVal = { color: 'rgba(148, 163, 184, 0.12)' };
+    const gridOff = { display: false };
+    const borderOff = { display: false };
 
     if (state.serieMode === 'day') {
       $('#note-serie').textContent = 'Tendencia diaria en línea/área suave y media móvil de 7 días calendario';
@@ -1604,14 +1854,19 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
           labels,
           datasets: [
             { label: 'Sismos/día', data: vals, borderColor: '#38bdf8', backgroundColor: 'rgba(56, 189, 248, 0.16)', borderWidth: 1.4, fill: true, tension: 0.25, pointRadius: 0 },
-            { label: 'Media móvil 7d', data: ma7, borderColor: '#f97316', backgroundColor: 'transparent', borderWidth: 2.2, fill: false, tension: 0.25, pointRadius: 0 },
+            { label: 'Media móvil 7d', data: ma7, borderColor: '#f1f5f9', backgroundColor: 'transparent', borderWidth: 2, fill: false, tension: 0.25, pointRadius: 0 },
           ],
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          scales: { y: { beginAtZero: true } },
-          plugins: { legend: { labels: { boxWidth: 12 } } },
+          layout: { padding: { top: 20 } },
+          scales: { x: { grid: gridOff, border: borderOff }, y: { beginAtZero: true, grid: gridVal, border: borderOff } },
+          plugins: {
+            legend: { labels: { boxWidth: 12 } },
+            tooltip: chartTooltip(nTotal, 'sismos'),
+            directLabels: { mode: 'linePeak' },
+          },
         },
       });
     } else {
@@ -1629,7 +1884,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
             label: 'Sismos/mes',
             data: vals,
             borderColor: '#38bdf8',
-            backgroundColor: 'rgba(56, 189, 248, 0.20)',
+            backgroundColor: 'rgba(56, 189, 248, 0.18)',
             borderWidth: 2.2,
             fill: true,
             tension: 0.3,
@@ -1640,15 +1895,20 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          scales: { y: { beginAtZero: true } },
-          plugins: { legend: { display: false } },
+          layout: { padding: { top: 22 } },
+          scales: { x: { grid: gridOff, border: borderOff }, y: { beginAtZero: true, grid: gridVal, border: borderOff } },
+          plugins: {
+            legend: { display: false },
+            tooltip: chartTooltip(nTotal, 'sismos'),
+            directLabels: { mode: 'lineMonth' },
+          },
         },
       });
     }
 
     if (state.histMode === 'mag') {
-      $('#title-hist').textContent = 'Histograma de magnitud';
-      $('#note-hist').textContent = 'Distribución continua en intervalos uniformes de 0,5';
+      $('#title-hist').textContent = 'Distribución de energía por magnitud (pasos de 0,5)';
+      $('#note-hist').textContent = 'Histograma continuo en intervalos uniformes de 0,5';
       let minM = Infinity, maxM = -Infinity;
       for (const i of idx) {
         if (D.mag[i] < minM) minM = D.mag[i];
@@ -1682,19 +1942,24 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          scales: { y: { beginAtZero: true } },
-          plugins: { legend: { display: false } },
+          layout: { padding: { top: 20 } },
+          scales: { x: { grid: gridOff, border: borderOff }, y: { beginAtZero: true, grid: gridVal, border: borderOff } },
+          plugins: {
+            legend: { display: false },
+            tooltip: chartTooltip(nTotal, 'sismos'),
+            directLabels: { mode: 'barV' },
+          },
         },
       });
     } else {
-      $('#title-hist').textContent = 'Histograma de profundidad';
-      $('#note-hist').textContent = 'Distribución continua en intervalos uniformes de 50 km';
+      $('#title-hist').textContent = 'Concentración de focos en capas someras (pasos de 50 km)';
+      $('#note-hist').textContent = 'Histograma continuo de profundidad en intervalos uniformes de 50 km';
       let maxDep = 350;
       for (const i of idx) if (D.dep[i] > maxDep) maxDep = D.dep[i];
       const topDep = Math.min(750, Math.ceil((maxDep + 1) / 50) * 50);
       const dBins = [];
       for (let d = 0; d < topDep; d += 50) {
-        dBins.push({ lo: d, hi: d + 50, label: `${d}–${d + 50} km`, color: d < 50 ? '#e8a317' : d < 300 ? '#e35b37' : '#7b3fb6' });
+        dBins.push({ lo: d, hi: d + 50, label: `${d}–${d + 50}`, color: d < 50 ? '#f59e0b' : d < 300 ? '#38bdf8' : '#64748b' });
       }
       const dCounts = new Array(dBins.length).fill(0);
       for (const i of idx) {
@@ -1717,13 +1982,17 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          scales: { y: { beginAtZero: true } },
-          plugins: { legend: { display: false } },
+          layout: { padding: { top: 20 } },
+          scales: { x: { grid: gridOff, border: borderOff }, y: { beginAtZero: true, grid: gridVal, border: borderOff } },
+          plugins: {
+            legend: { display: false },
+            tooltip: chartTooltip(nTotal, 'sismos'),
+            directLabels: { mode: 'barV' },
+          },
         },
       });
     }
 
-    // Colores de profundidad idénticos a la leyenda del frontend Angular
     const contStats = new Map();
     for (const i of idx) {
       const c = D.cont[i] >= 0 ? D.continentes[D.cont[i]] : 'Oceánico / Sin asignar';
@@ -1738,20 +2007,27 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       data: {
         labels: contSorted.map(([c]) => c),
         datasets: [
-          { label: 'Superficial (<70 km)', data: contSorted.map(([, r]) => r.sup), backgroundColor: '#e8a317' },
-          { label: 'Intermedia (70–300 km)', data: contSorted.map(([, r]) => r.int), backgroundColor: '#e35b37' },
-          { label: 'Profunda (>300 km)', data: contSorted.map(([, r]) => r.pro), backgroundColor: '#7b3fb6' },
+          { label: 'Superficial (<70 km)', data: contSorted.map(([, r]) => r.sup), backgroundColor: '#f59e0b' },
+          { label: 'Intermedia (70–300 km)', data: contSorted.map(([, r]) => r.int), backgroundColor: '#38bdf8' },
+          { label: 'Profunda (>300 km)', data: contSorted.map(([, r]) => r.pro), backgroundColor: '#64748b' },
         ],
       },
       options: {
-        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-        scales: { x: { stacked: true, beginAtZero: true }, y: { stacked: true } },
-        plugins: { legend: { labels: { boxWidth: 12 } } },
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: { padding: { right: 48 } },
+        scales: { x: { stacked: true, beginAtZero: true, grid: gridVal, border: borderOff }, y: { stacked: true, grid: gridOff, border: borderOff } },
+        plugins: {
+          legend: { labels: { boxWidth: 12 } },
+          tooltip: chartTooltip(nTotal, 'sismos'),
+          directLabels: { mode: 'barHStacked' },
+        },
       },
     });
 
     if (state.auxMode === 'hour') {
-      $('#title-aux').textContent = 'Actividad por hora UTC';
+      $('#title-aux').textContent = 'Actividad por franja horaria UTC';
       $('#note-aux').textContent = 'Reparto horario de ocurrencia (00–23 UTC)';
       const hours = new Array(24).fill(0);
       for (const i of idx) hours[HORA_ARR[i]]++;
@@ -1759,12 +2035,22 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
         type: 'bar',
         data: {
           labels: Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, '0')}h`),
-          datasets: [{ label: 'Sismos', data: hours, backgroundColor: '#0d9488', borderRadius: 4 }],
+          datasets: [{ label: 'Sismos', data: hours, backgroundColor: '#38bdf8', borderRadius: 4 }],
         },
-        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } }, plugins: { legend: { display: false } } },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 20 } },
+          scales: { x: { grid: gridOff, border: borderOff }, y: { beginAtZero: true, grid: gridVal, border: borderOff } },
+          plugins: {
+            legend: { display: false },
+            tooltip: chartTooltip(nTotal, 'sismos'),
+            directLabels: { mode: 'barV' },
+          },
+        },
       });
     } else if (state.auxMode === 'magtype') {
-      $('#title-aux').textContent = 'Tipos de magnitud (mag_type)';
+      $('#title-aux').textContent = 'Escalas sísmicas predominantes (mag_type)';
       $('#note-aux').textContent = 'Escalas empleadas por USGS (ordenadas de mayor a menor)';
       const mtMap = new Map();
       for (const i of idx) {
@@ -1782,12 +2068,17 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
           indexAxis: 'y',
           responsive: true,
           maintainAspectRatio: false,
-          scales: { x: { beginAtZero: true } },
-          plugins: { legend: { display: false } },
+          layout: { padding: { right: 48 } },
+          scales: { x: { beginAtZero: true, grid: gridVal, border: borderOff }, y: { grid: gridOff, border: borderOff } },
+          plugins: {
+            legend: { display: false },
+            tooltip: chartTooltip(nTotal, 'sismos'),
+            directLabels: { mode: 'barH' },
+          },
         },
       });
     } else {
-      $('#title-aux').textContent = 'Distribución En tierra vs. En el mar';
+      $('#title-aux').textContent = 'Predominio oceánico: En tierra vs. En el mar';
       $('#note-aux').textContent = 'Proporción dicotómica de eventos según cobertura territorial';
       let tierra = 0, mar = 0;
       for (const i of idx) {
@@ -1798,9 +2089,17 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
         type: 'doughnut',
         data: {
           labels: ['En tierra', 'En el mar / Aguas internacionales'],
-          datasets: [{ data: [tierra, mar], backgroundColor: ['#0d9488', '#38bdf8'], borderColor: '#131b2e' }],
+          datasets: [{ data: [tierra, mar], backgroundColor: ['#64748b', '#38bdf8'], borderColor: '#131b2e' }],
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 12 } } } },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'right', labels: { boxWidth: 12 } },
+            tooltip: chartTooltip(nTotal, 'sismos'),
+            directLabels: { mode: 'doughnutPct' },
+          },
+        },
       });
     }
   }
@@ -1891,14 +2190,43 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     URL.revokeObjectURL(url);
   }
 
+  function renderContextHeader(idx, hasFilters) {
+    $('#hdr-vis-count').textContent = fmtInt(idx.length);
+    const chips = [];
+    if (state.magMin > -99 || state.magMax < 99) {
+      const lo = state.magMin > -99 ? `M ≥ ${fmtDec(state.magMin)}` : '';
+      const hi = state.magMax < 99 ? `M ≤ ${fmtDec(state.magMax)}` : '';
+      chips.push(lo && hi ? `Mag ${fmtDec(state.magMin)}–${fmtDec(state.magMax)}` : (lo || hi));
+    }
+    if (state.prof !== 'all') {
+      chips.push(state.prof === 'sup' ? 'Superficial (<70 km)' : state.prof === 'int' ? 'Intermedia (70–300 km)' : 'Profunda (>300 km)');
+    }
+    if (state.cont !== 'all') chips.push(state.cont);
+    if (state.pais === 'none') chips.push('En el mar / Aguas internacionales');
+    else if (state.pais !== 'all') chips.push(D.paises[Number(state.pais)] || '');
+    if (state.mes !== 'all') {
+      const [y, mo] = state.mes.split('-');
+      chips.push(`${MESES_ES[Number(mo) - 1]} ${y}`);
+    }
+    const el = $('#hdr-active-filters');
+    if (el) {
+      el.textContent = chips.length ? `Filtros: ${chips.join(' · ')}` : 'Vista global sin filtros';
+      el.classList.toggle('filtered', hasFilters);
+    }
+    const hdrClr = $('#btn-hdr-clear');
+    if (hdrClr) hdrClr.hidden = !hasFilters;
+  }
+
   function switchTab(tab) {
     state.tab = tab;
     $$('.tab-btn').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
     $('#tab-mapa').hidden = tab !== 'mapa';
-    $('#tab-tendencias').hidden = tab !== 'tendencias';
+    $('#tab-tendencias').hidden = tab !== 'mapa';
     $('#tab-tabla').hidden = tab !== 'tabla';
-    if (tab === 'mapa') setTimeout(() => map.invalidateSize(), 50);
-    if (tab === 'tendencias') renderCharts(currentIdx);
+    if (tab === 'mapa') {
+      setTimeout(() => map.invalidateSize(), 50);
+      renderCharts(currentIdx);
+    }
     if (tab === 'tabla') renderTable(currentIdx);
   }
   $$('.tab-btn').forEach(b => b.addEventListener('click', () => {
@@ -1915,36 +2243,55 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       state.selectedQuake = null;
       clearTimeout(popupTimer);
     }
-    const hasFilters = state.magMin > -99 || state.prof !== 'all' || state.cont !== 'all' || state.pais !== 'all' || state.mes !== 'all';
+    const hasFilters = state.magMin > -99 || state.magMax < 99 || state.prof !== 'all' || state.cont !== 'all' || state.pais !== 'all' || state.mes !== 'all';
     $('#btn-clear').classList.toggle('active', hasFilters);
     railFiltersBtn?.classList.toggle('has-filters', hasFilters);
     mobileMenuBtn?.classList.toggle('has-filters', hasFilters);
+    renderContextHeader(currentIdx, hasFilters);
     renderKPIs(currentIdx);
     renderSideLists(currentIdx);
     renderMap(currentIdx);
     if (recenterMap) fitFiltered(currentIdx);
-    if (state.tab === 'tendencias') renderCharts(currentIdx);
+    if (state.tab === 'mapa') renderCharts(currentIdx);
     if (state.tab === 'tabla') renderTable(currentIdx);
+  }
+
+  function clearAllFilters() {
+    state.magMin = -99; state.magMax = 99; state.prof = 'all'; state.cont = 'all'; state.pais = 'all'; state.mes = 'all'; state.page = 0;
+    state.selectedQuake = null;
+    clearTimeout(popupTimer);
+    $$('#f-mag button').forEach(x => x.setAttribute('aria-pressed', String(Number(x.dataset.v) === -99)));
+    if ($('#f-mag-min')) $('#f-mag-min').value = '';
+    if ($('#f-mag-max')) $('#f-mag-max').value = '';
+    $('#f-prof').value = 'all'; $('#f-cont').value = 'all'; $('#f-pais').value = 'all'; $('#f-mes').value = 'all';
+    updateAll(true);
   }
 
   $('#f-mag').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     state.magMin = Number(b.dataset.v);
     $$('#f-mag button').forEach(x => x.setAttribute('aria-pressed', String(Number(x.dataset.v) === state.magMin)));
+    if ($('#f-mag-min')) $('#f-mag-min').value = state.magMin > -99 ? String(state.magMin) : '';
+    state.page = 0; updateAll();
+  });
+  $('#f-mag-min')?.addEventListener('input', e => {
+    const raw = e.target.value.trim();
+    state.magMin = raw === '' ? -99 : Number(raw);
+    $$('#f-mag button').forEach(x => x.setAttribute('aria-pressed', String(state.magMax === 99 && Number(x.dataset.v) === state.magMin)));
+    state.page = 0; updateAll();
+  });
+  $('#f-mag-max')?.addEventListener('input', e => {
+    const raw = e.target.value.trim();
+    state.magMax = raw === '' ? 99 : Number(raw);
+    $$('#f-mag button').forEach(x => x.setAttribute('aria-pressed', String(state.magMax === 99 && Number(x.dataset.v) === state.magMin)));
     state.page = 0; updateAll();
   });
   $('#f-prof').addEventListener('change', e => { state.prof = e.target.value; state.page = 0; updateAll(); });
   $('#f-cont').addEventListener('change', e => { state.cont = e.target.value; state.page = 0; updateAll(); });
   $('#f-pais').addEventListener('change', e => { state.pais = e.target.value; state.page = 0; updateAll(true); });
   $('#f-mes').addEventListener('change', e => { state.mes = e.target.value; state.page = 0; updateAll(); });
-  $('#btn-clear').addEventListener('click', () => {
-    state.magMin = -99; state.prof = 'all'; state.cont = 'all'; state.pais = 'all'; state.mes = 'all'; state.page = 0;
-    state.selectedQuake = null;
-    clearTimeout(popupTimer);
-    $$('#f-mag button').forEach(x => x.setAttribute('aria-pressed', String(Number(x.dataset.v) === -99)));
-    $('#f-prof').value = 'all'; $('#f-cont').value = 'all'; $('#f-pais').value = 'all'; $('#f-mes').value = 'all';
-    updateAll(true);
-  });
+  $('#btn-clear').addEventListener('click', clearAllFilters);
+  $('#btn-hdr-clear')?.addEventListener('click', clearAllFilters);
 
   $('#map-mode').addEventListener('click', e => {
     const b = e.target.closest('button[data-mode]');
@@ -2035,6 +2382,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     renderTable(currentIdx);
   }));
 
+  if (window.innerWidth > 1100) setSidebarOpen(true);
   updateAll(false);
 })();
 </script>
