@@ -12,16 +12,15 @@
    Tema: Tectonic Dark (alineado con el frontend Angular)
    ========================================================================== */
 *, *::before, *::after { box-sizing: border-box; }
-html { color-scheme: dark; }
+html, body { height: 100%; overflow: hidden; color-scheme: dark; }
 body {
   margin: 0;
   padding: 0;
   background-color: #0b0f19;
   color: #f1f5f9;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  font-size: 14px;
-  line-height: 1.55;
-  min-height: 100vh;
+  font-size: 13px;
+  line-height: 1.4;
   background-image:
     radial-gradient(ellipse 90% 45% at 50% -10%, rgba(56, 189, 248, 0.07), transparent 70%),
     radial-gradient(ellipse 60% 30% at 90% 20%, rgba(13, 148, 136, 0.05), transparent 60%);
@@ -33,13 +32,16 @@ button { cursor: pointer; }
 [hidden] { display: none !important; }
 
 /* Scrollbar global personalizado */
-::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: #0b0f19; }
 ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 5px; border: 2px solid #0b0f19; }
 ::-webkit-scrollbar-thumb:hover { background: #334155; }
 
 .page-content {
   margin-left: 56px;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
   transition: margin-left 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 body.sidebar-open .page-content {
@@ -47,13 +49,22 @@ body.sidebar-open .page-content {
 }
 
 main.container {
-  width: 96%;
-  max-width: 1840px;
-  margin: 0 auto;
-  padding: 20px 16px 48px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  height: 100vh;
+  height: 100dvh;
+  padding: 10px;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: auto minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 10px;
+  overflow: hidden;
+  min-height: 0;
+  min-width: 0;
+}
+main.container.is-tabla {
+  grid-template-rows: auto minmax(0, 1fr);
 }
 
 /* ==========================================================================
@@ -378,7 +389,7 @@ body:not(.sidebar-open) .sidebar-action-btn {
 .about-pop li { margin-bottom: 4px; }
 .about-sign { margin-top: 12px; padding-top: 10px; border-top: 1px solid #1e293b; color: #f1f5f9; font-weight: 600; }
 
-@media (min-width: 1101px) {
+@media (min-width: 1200px) {
   body.sidebar-open .about-pop {
     left: 326px;
   }
@@ -487,113 +498,60 @@ body:not(.sidebar-open) .sidebar-action-btn {
 }
 
 /* ==========================================================================
-   2B. Cabecera Principal y Barra de Contexto Global
-   ========================================================================== */
-.dash-header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding-bottom: 14px;
-  border-bottom: 1px solid #1e293b;
-}
-.dash-title-group h1 {
-  margin: 0;
-  font-size: 1.38rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: #f1f5f9;
-}
-.dash-sub {
-  margin: 3px 0 0;
-  font-size: 0.82rem;
-  color: #94a3b8;
-}
-.context-bar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.ctx-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: #131b2e;
-  border: 1px solid #1e293b;
-  padding: 6px 12px;
-  border-radius: 9999px;
-  font-size: 0.8rem;
-  color: #94a3b8;
-  font-variant-numeric: tabular-nums;
-}
-.ctx-pill strong { color: #38bdf8; }
-.ctx-filters {
-  font-size: 0.78rem;
-  color: #cbd5e1;
-  background: #0f172a;
-  border: 1px solid #334155;
-  padding: 5px 11px;
-  border-radius: 9999px;
-}
-.ctx-filters.filtered {
-  border-color: #38bdf8;
-  color: #38bdf8;
-  background: rgba(56, 189, 248, 0.10);
-}
-.btn-hdr {
-  background: rgba(239, 68, 68, 0.16);
-  border: 1px solid rgba(239, 68, 68, 0.55);
-  color: #fecaca;
-  border-radius: 9999px;
-  padding: 5px 12px;
-  font-size: 0.78rem;
-  font-weight: 600;
-}
-.btn-hdr:hover {
-  background: rgba(239, 68, 68, 0.28);
-  border-color: #ef4444;
-}
-
-/* ==========================================================================
-   3. KPIs
+   3. Fila 1: KPIs Compactos (12 columnas -> 5 tarjetas iguales)
    ========================================================================== */
 .kpi-grid {
+  grid-column: 1 / -1;
+  grid-row: 1;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 14px;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
 }
 .kpi-card {
   background: #131b2e;
   border: 1px solid #1e293b;
-  border-radius: 12px;
-  padding: 15px 18px;
+  border-radius: 10px;
+  padding: 8px 12px;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
 }
-.kpi-card:hover { transform: translateY(-2px); border-color: #334155; }
+.kpi-card:hover { transform: translateY(-1px); border-color: #334155; }
 .kpi-card.accent { border-top: 2px solid #38bdf8; }
 .kpi-card.danger { border-top: 2px solid #f97316; }
 .kpi-card.ok { border-top: 2px solid #10b981; }
 .kpi-title {
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   text-transform: uppercase;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.06em;
   color: #94a3b8;
   font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .kpi-val {
-  font-size: 1.55rem;
+  font-size: 1.32rem;
+  line-height: 1.15;
   font-weight: 800;
   color: #f1f5f9;
-  margin: 5px 0 3px;
+  margin: 2px 0;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .kpi-card.accent .kpi-val { color: #38bdf8; }
 .kpi-sub {
-  font-size: 0.78rem;
+  font-size: 0.71rem;
+  line-height: 1.2;
   color: #94a3b8;
   white-space: nowrap;
   overflow: hidden;
@@ -601,88 +559,140 @@ body:not(.sidebar-open) .sidebar-action-btn {
 }
 
 /* ==========================================================================
-   4. Pestaña 1: Mapa Leaflet + Paneles Laterales
+   4. Fila 2: Mapa Leaflet (Cols 1-6) + Rankings en paralelo (Cols 7-9 / 10-12)
    ========================================================================== */
 .grid-main {
+  grid-column: 1 / -1;
+  grid-row: 2;
   display: grid;
-  grid-template-columns: minmax(0, 1.85fr) minmax(320px, 1fr);
-  gap: 20px;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 10px;
+  min-height: 0;
+  min-width: 0;
 }
+.card-map { grid-column: span 6; }
+.card-top-quakes { grid-column: span 3; }
+.card-top-countries { grid-column: span 3; }
+
 .card {
   background: #131b2e;
   border: 1px solid #1e293b;
-  border-radius: 14px;
-  padding: 18px 20px;
+  border-radius: 12px;
+  padding: 10px 12px;
   box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.35);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 6px;
   min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
 }
 .card:hover { border-color: #334155; }
 .card-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding-bottom: 10px;
+  gap: 6px;
+  flex-wrap: nowrap;
+  padding-bottom: 6px;
   border-bottom: 1px solid #1e293b;
+  flex-shrink: 0;
+  min-width: 0;
 }
-.card-head h2 { margin: 0; font-size: 1.05rem; font-weight: 700; color: #f1f5f9; }
-.card-note { font-size: 0.78rem; color: #94a3b8; }
+.card-head h2 {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #f1f5f9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.card-note {
+  font-size: 0.7rem;
+  color: #94a3b8;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.card-head .seg-pills {
+  flex-wrap: nowrap;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.card-head .seg-pills button {
+  padding: 2px 7px;
+  font-size: 0.68rem;
+  border-radius: 6px;
+  white-space: nowrap;
+}
 
 .map-wrap {
   position: relative;
-  height: 510px;
-  border-radius: 10px;
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  height: 100%;
+  width: 100%;
+  border-radius: 8px;
   overflow: hidden;
   border: 1px solid #1e293b;
   background: #0f172a;
 }
 #map { width: 100%; height: 100%; }
 .legend-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-  font-size: 0.8rem;
-  color: #cbd5e1;
-}
-.leg-item { display: inline-flex; align-items: center; gap: 6px; }
-.leg-dot {
-  width: 10px; height: 10px;
-  border-radius: 50%;
-  display: inline-block;
-  box-shadow: 0 0 6px currentColor;
-}
-
-.side-stack { display: flex; flex-direction: column; gap: 20px; }
-.top-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-height: 295px;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding-right: 10px;
-  margin-right: -10px;
-  scrollbar-gutter: stable;
-}
-.top-item {
-  width: 100%;
-  background: #0f172a;
-  border: 1px solid #1e293b;
-  border-radius: 10px;
-  padding: 8px 12px;
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 500;
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: nowrap;
+  font-size: 0.68rem;
+  color: #e2e8f0;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 3px 8px;
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+}
+.leg-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.leg-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  box-shadow: 0 0 5px currentColor;
+}
+
+.top-list {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.top-item {
+  width: 100%;
+  flex: 1 1 0;
+  min-height: 0;
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 7px;
+  padding: 3px 7px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   transition: all 0.15s ease;
 }
 .top-main {
   flex: 1; min-width: 0; background: none; border: none; padding: 0; text-align: left;
-  display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: center;
+  display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 7px; align-items: center;
 }
 .top-item:hover { border-color: #38bdf8; background: #1e293b; }
 .top-item.active {
@@ -694,17 +704,33 @@ body:not(.sidebar-open) .sidebar-action-btn {
   color: #38bdf8;
 }
 .mag-badge {
-  display: grid; place-items: center; height: 32px; border-radius: 8px;
-  font-weight: 800; font-size: 0.86rem; color: #0b0f19; font-variant-numeric: tabular-nums;
+  display: grid; place-items: center; height: 22px; border-radius: 6px;
+  font-weight: 800; font-size: 0.72rem; color: #0b0f19; font-variant-numeric: tabular-nums;
 }
-.top-place { font-size: 0.84rem; font-weight: 600; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.top-meta { font-size: 0.74rem; color: #94a3b8; }
+.top-place { font-size: 0.73rem; line-height: 1.15; font-weight: 600; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top-meta { font-size: 0.64rem; line-height: 1.1; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.country-bars { display: flex; flex-direction: column; gap: 8px; }
+.country-bars {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
 .c-row {
-  width: 100%; background: #0f172a; border: 1px solid transparent;
-  padding: 6px 10px; border-radius: 8px;
-  display: flex; align-items: center; gap: 6px;
+  width: 100%;
+  flex: 1 1 0;
+  min-height: 0;
+  background: #0f172a;
+  border: 1px solid transparent;
+  padding: 3px 8px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
   transition: all 0.15s ease;
 }
 .c-row:hover { border-color: #334155; background: #1e293b; }
@@ -716,14 +742,14 @@ body:not(.sidebar-open) .sidebar-action-btn {
 .c-row.active .c-name { color: #38bdf8; }
 .c-main {
   flex: 1; min-width: 0; background: none; border: none; padding: 0; text-align: left;
-  display: grid; grid-template-columns: 125px 1fr 48px; gap: 10px; align-items: center;
+  display: grid; grid-template-columns: minmax(60px, 90px) minmax(0, 1fr) 34px; gap: 7px; align-items: center;
 }
 .c-clear {
   flex-shrink: 0;
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   padding: 0;
-  border-radius: 6px;
+  border-radius: 5px;
   border: 1px solid rgba(56, 189, 248, 0.4);
   background: rgba(56, 189, 248, 0.15);
   color: #38bdf8;
@@ -737,16 +763,35 @@ body:not(.sidebar-open) .sidebar-action-btn {
   border-color: #ef4444;
   color: #fecaca;
 }
-.c-name { font-size: 0.82rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #cbd5e1; }
-.c-track { height: 12px; background: #1e293b; border-radius: 6px; overflow: hidden; }
-.c-fill { height: 100%; background: linear-gradient(90deg, #38bdf8 0%, #0d9488 100%); border-radius: 6px; }
-.c-num { font-size: 0.78rem; font-weight: 700; text-align: right; color: #94a3b8; font-variant-numeric: tabular-nums; }
+.c-name { font-size: 0.74rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #cbd5e1; }
+.c-track { height: 8px; background: #1e293b; border-radius: 4px; overflow: hidden; }
+.c-fill { height: 100%; background: linear-gradient(90deg, #38bdf8 0%, #0d9488 100%); border-radius: 4px; }
+.c-num { font-size: 0.72rem; font-weight: 700; text-align: right; color: #94a3b8; font-variant-numeric: tabular-nums; }
 
 /* ==========================================================================
-   5. Pestaña 2: Gráficas Chart.js
+   5. Fila 3: 4 Gráficas Chart.js en 4 columnas iguales
    ========================================================================== */
-.charts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-.chart-box { position: relative; height: 295px; }
+.charts-grid {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 10px;
+  min-height: 0;
+  min-width: 0;
+}
+.charts-grid > .card {
+  grid-column: span 3;
+}
+.chart-box {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
 
 /* ==========================================================================
    6. Pestaña 3: Tabla
@@ -778,11 +823,18 @@ body:not(.sidebar-open) .sidebar-action-btn {
 }
 .btn-export:hover { border-color: #38bdf8; background: #1e293b; }
 
+#tab-tabla {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-height: 0;
+  min-width: 0;
+}
 .table-scroll {
+  flex: 1 1 0;
+  min-height: 0;
   overflow: auto;
-  max-height: 540px;
   border: 1px solid #1e293b;
-  border-radius: 12px;
+  border-radius: 10px;
   background: #0f172a;
 }
 table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
@@ -854,29 +906,48 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   border-top-color: #38bdf8 !important;
 }
 
-/* Pie de página igual al frontend */
+/* Pie de página visible solo en modo scroll (< 1200px) */
 .app-footer {
+  display: none;
   border-top: 1px solid #1e293b;
-  padding-top: 20px;
-  margin-top: 12px;
+  padding-top: 16px;
+  margin-top: 6px;
   color: #64748b;
-  font-size: 0.84rem;
+  font-size: 0.8rem;
   text-align: center;
 }
 .app-footer p { margin: 2px 0; }
 .app-footer strong { color: #94a3b8; }
 
-@media (max-width: 1100px) {
-  .page-content { margin-left: 56px; }
+@media (max-width: 1199px) {
+  html, body { height: auto; overflow-y: auto; }
+  .page-content { margin-left: 56px; height: auto; overflow: visible; }
   body.sidebar-open .page-content { margin-left: 56px; }
+  main.container, main.container.is-tabla {
+    height: auto;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 14px;
+  }
   .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid-main { grid-template-columns: 1fr; }
-  .charts-grid { grid-template-columns: 1fr; }
+  .card-map, .card-top-quakes, .card-top-countries { grid-column: auto; }
+  .card { height: auto; overflow: visible; }
+  .map-wrap { height: 420px; flex: none; }
+  .top-list { max-height: 300px; flex: none; }
+  .country-bars { flex: none; }
+  .charts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .charts-grid > .card { grid-column: auto; }
+  .chart-box { height: 260px; flex: none; }
+  .table-scroll { max-height: 540px; flex: none; }
+  .app-footer { display: block; }
 }
 @media (max-width: 768px) {
   .page-content,
   body.sidebar-open .page-content { margin-left: 0; }
-  main.container { padding-top: 62px; }
+  main.container, main.container.is-tabla { padding-top: 62px; }
   .btn-mobile-menu { display: inline-flex; }
   .sidebar {
     width: min(310px, 86vw);
@@ -886,6 +957,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     width: min(310px, 86vw);
     transform: translateX(0);
   }
+  .charts-grid { grid-template-columns: 1fr; }
   .about-pop {
     left: 12px;
     right: 12px;
@@ -895,7 +967,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 }
 @media (max-width: 640px) {
   .kpi-grid { grid-template-columns: 1fr; }
-  .map-wrap { height: 380px; }
+  .map-wrap { height: 360px; }
 }
 </style>
 </head>
@@ -1026,22 +1098,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 </div>
 
 <div class="page-content">
-<main class="container">
-  <header class="dash-header">
-    <div class="dash-title-group">
-      <h1>Observatorio de Actividad Sísmica · Cuadro de Mandos</h1>
-      <p class="dash-sub" id="dash-sub">Protección Civil y vigilancia sismológica</p>
-    </div>
-    <div class="context-bar">
-      <span class="ctx-pill">
-        <span class="pill-dot" aria-hidden="true"></span>
-        <span><strong id="hdr-vis-count">0</strong> de <strong id="hdr-tot-count">0</strong> eventos</span>
-      </span>
-      <span class="ctx-filters" id="hdr-active-filters">Vista global sin filtros</span>
-      <button type="button" class="btn-hdr" id="btn-hdr-clear" hidden>Limpiar filtros</button>
-    </div>
-  </header>
-
+<main class="container" id="dash-container">
+  <!-- FILA 1: 5 KPIs -->
   <section class="kpi-grid" aria-label="Indicadores principales">
     <article class="kpi-card accent">
       <div class="kpi-title">Eventos filtrados</div>
@@ -1070,56 +1128,51 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     </article>
   </section>
 
-  <!-- ZONA CENTRAL EN Z: MAPA PRINCIPAL + PANELES LATERALES -->
+  <!-- FILA 2: MAPA (COLS 1-6) + EVENTOS MAYOR MAGNITUD (COLS 7-9) + PAÍSES (COLS 10-12) -->
   <section id="tab-mapa" class="grid-main">
-    <article class="card">
+    <article class="card card-map">
       <div class="card-head">
-        <div>
-          <h2>Concentración sísmica en límites de placa y focos críticos</h2>
-          <div class="card-note">Escala semántica por magnitud; pasa el ratón para detalle rápido o haz clic para fijar.</div>
-        </div>
+        <h2 title="Escala semántica por magnitud; pasa el ratón para detalle rápido o haz clic para fijar.">Concentración sísmica en límites de placa y focos críticos</h2>
         <div class="seg-pills" id="map-mode">
           <button type="button" data-mode="pts" aria-pressed="true">Marcadores</button>
-          <button type="button" data-mode="heat" aria-pressed="false">Mapa de calor</button>
-          <button type="button" id="btn-center">Centrar vista</button>
+          <button type="button" data-mode="heat" aria-pressed="false">Calor</button>
+          <button type="button" id="btn-center">Centrar</button>
         </div>
       </div>
-      <div class="legend-row">
-        <span class="leg-item"><i class="leg-dot" style="background:#64748b;color:#64748b"></i>&lt; 4,0</span>
-        <span class="leg-item"><i class="leg-dot" style="background:#38bdf8;color:#38bdf8"></i>4,0 – 4,9</span>
-        <span class="leg-item"><i class="leg-dot" style="background:#f59e0b;color:#f59e0b"></i>5,0 – 5,9</span>
-        <span class="leg-item"><i class="leg-dot" style="background:#f97316;color:#f97316"></i>6,0 – 6,9</span>
-        <span class="leg-item"><i class="leg-dot" style="background:#ef4444;color:#ef4444"></i>≥ 7,0</span>
+      <div class="map-wrap">
+        <div id="map"></div>
+        <div class="legend-row" aria-label="Leyenda de magnitud">
+          <span class="leg-item"><i class="leg-dot" style="background:#64748b;color:#64748b"></i>&lt; 4,0</span>
+          <span class="leg-item"><i class="leg-dot" style="background:#38bdf8;color:#38bdf8"></i>4,0–4,9</span>
+          <span class="leg-item"><i class="leg-dot" style="background:#f59e0b;color:#f59e0b"></i>5,0–5,9</span>
+          <span class="leg-item"><i class="leg-dot" style="background:#f97316;color:#f97316"></i>6,0–6,9</span>
+          <span class="leg-item"><i class="leg-dot" style="background:#ef4444;color:#ef4444"></i>≥ 7,0</span>
+        </div>
       </div>
-      <div class="map-wrap"><div id="map"></div></div>
     </article>
 
-    <aside class="side-stack">
-      <article class="card">
-        <div class="card-head">
-          <h2>Eventos de mayor magnitud</h2>
-          <span class="card-note">Clic para enfocar / centrar</span>
-        </div>
-        <div class="top-list" id="top-quakes"></div>
-      </article>
-      <article class="card">
-        <div class="card-head">
-          <h2>Países terrestres con mayor actividad</h2>
-          <span class="card-note">Clic para filtrar</span>
-        </div>
-        <div class="country-bars" id="top-countries"></div>
-      </article>
-    </aside>
+    <article class="card card-top-quakes">
+      <div class="card-head">
+        <h2 title="Los 8 eventos de mayor magnitud del subconjunto filtrado">Eventos de mayor magnitud</h2>
+        <span class="card-note">Clic: enfocar</span>
+      </div>
+      <div class="top-list" id="top-quakes"></div>
+    </article>
+
+    <article class="card card-top-countries">
+      <div class="card-head">
+        <h2 title="Los 8 países/territorios terrestres con mayor número de sismos">Países/territorios con mayor actividad</h2>
+        <span class="card-note">Clic: filtrar</span>
+      </div>
+      <div class="country-bars" id="top-countries"></div>
+    </article>
   </section>
 
-  <!-- ZONA INFERIOR EN Z: DESGLOSES ANALÍTICOS -->
+  <!-- FILA 3: LOS 4 GRÁFICOS EN 4 COLUMNAS -->
   <section id="tab-tendencias" class="charts-grid">
     <article class="card">
       <div class="card-head">
-        <div>
-          <h2>Evolución temporal y picos de actividad</h2>
-          <div class="card-note" id="note-serie">Actividad diaria y media móvil de 7 días</div>
-        </div>
+        <h2 id="title-serie" title="Tendencia diaria en línea/área suave y media móvil de 7 días calendario">Evolución temporal y picos de actividad</h2>
         <div class="seg-pills" id="serie-mode">
           <button type="button" data-s="day" aria-pressed="true">Diario</button>
           <button type="button" data-s="month" aria-pressed="false">Mensual</button>
@@ -1130,13 +1183,10 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 
     <article class="card">
       <div class="card-head">
-        <div>
-          <h2 id="title-hist">Distribución de energía por magnitud (pasos de 0,5)</h2>
-          <div class="card-note" id="note-hist">Distribución continua en intervalos uniformes de 0,5</div>
-        </div>
+        <h2 id="title-hist" title="Histograma continuo en intervalos uniformes de 0,5">Distribución de energía por magnitud (pasos de 0,5)</h2>
         <div class="seg-pills" id="hist-mode">
-          <button type="button" data-h="mag" aria-pressed="true">Magnitud</button>
-          <button type="button" data-h="dep" aria-pressed="false">Profundidad</button>
+          <button type="button" data-h="mag" aria-pressed="true" title="Magnitud">Mag.</button>
+          <button type="button" data-h="dep" aria-pressed="false" title="Profundidad">Prof.</button>
         </div>
       </div>
       <div class="chart-box"><canvas id="ch-mag"></canvas></div>
@@ -1144,24 +1194,18 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 
     <article class="card">
       <div class="card-head">
-        <div>
-          <h2>Predominio de focos superficiales (&lt; 70 km) por continente</h2>
-          <div class="card-note">Superficial (&lt;70 km), intermedia (70–300 km) y profunda (&gt;300 km)</div>
-        </div>
+        <h2 id="title-cont" title="Superficial (<70 km), intermedia (70–300 km) y profunda (>300 km)">Predominio de focos superficiales (&lt; 70 km) por continente</h2>
       </div>
       <div class="chart-box"><canvas id="ch-cont"></canvas></div>
     </article>
 
     <article class="card">
       <div class="card-head">
-        <div>
-          <h2 id="title-aux">Actividad por franja horaria UTC</h2>
-          <div class="card-note" id="note-aux">Reparto horario de ocurrencia (00–23 UTC)</div>
-        </div>
+        <h2 id="title-aux" title="Reparto horario de ocurrencia (00–23 UTC)">Actividad por franja horaria UTC</h2>
         <div class="seg-pills" id="aux-mode">
-          <button type="button" data-x="hour" aria-pressed="true">Hora UTC</button>
-          <button type="button" data-x="magtype" aria-pressed="false">Tipos de mag.</button>
-          <button type="button" data-x="landsea" aria-pressed="false">Tierra vs. Mar</button>
+          <button type="button" data-x="hour" aria-pressed="true" title="Franja horaria UTC">Hora</button>
+          <button type="button" data-x="magtype" aria-pressed="false" title="Tipos de magnitud">Tipos</button>
+          <button type="button" data-x="landsea" aria-pressed="false" title="Tierra vs. Mar">Mar</button>
         </div>
       </div>
       <div class="chart-box"><canvas id="ch-aux"></canvas></div>
@@ -1290,13 +1334,10 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     selectedQuake: null,
   };
 
-  // Metadatos, Cabecera y Acerca de
+  // Metadatos y Acerca de
   const subMeta = $('#sub-meta');
   if (subMeta) subMeta.textContent = `${D.meta.etiqueta} · ${D.meta.periodo} · ${D.meta.fuente}`;
-  const dashSub = $('#dash-sub');
-  if (dashSub) dashSub.textContent = `Protección Civil y vigilancia sismológica · ${D.meta.etiqueta} (${D.meta.periodo}) · ${D.meta.fuente}`;
   $('#tot-count').textContent = fmtInt(N);
-  $('#hdr-tot-count').textContent = fmtInt(N);
   if (D.meta.autor) $('#about-sign').textContent = `${D.meta.autor} · Proyecto Observatorio Sísmico`;
   const aboutBtn = $('#btn-about'), aboutPop = $('#about-pop');
   aboutBtn.addEventListener('click', e => {
@@ -1312,16 +1353,27 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     }
   });
 
-  // Menú lateral desplegable
+  // Menú lateral desplegable y recálculo dinámico de dimensiones
+  const dashContainer = $('#dash-container');
   const sidebarToggleBtn = $('#btn-sidebar-toggle');
   const mobileMenuBtn = $('#btn-mobile-menu');
   const railFiltersBtn = $('#btn-rail-filters');
   const sidebarBackdrop = $('#sidebar-backdrop');
   let resizeTimer = null;
 
+  function scheduleLayoutResize(delay = 80) {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      map.invalidateSize();
+      if (state.tab === 'mapa') {
+        Object.values(charts).forEach(c => c.resize());
+      }
+    }, delay);
+  }
+
   function updateSidebarBackdrop(open) {
     if (sidebarBackdrop) {
-      sidebarBackdrop.hidden = !(open && window.innerWidth <= 1100);
+      sidebarBackdrop.hidden = !(open && window.innerWidth < 1200);
     }
   }
 
@@ -1335,13 +1387,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       mobileMenuBtn.setAttribute('aria-expanded', String(open));
     }
     updateSidebarBackdrop(open);
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      map.invalidateSize();
-      if (state.tab === 'mapa') {
-        Object.values(charts).forEach(c => c.resize());
-      }
-    }, 270);
+    scheduleLayoutResize(270);
   }
 
   sidebarToggleBtn?.addEventListener('click', () => {
@@ -1354,7 +1400,11 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   sidebarBackdrop?.addEventListener('click', () => setSidebarOpen(false));
   window.addEventListener('resize', () => {
     updateSidebarBackdrop(document.body.classList.contains('sidebar-open'));
+    scheduleLayoutResize(80);
   });
+  if (typeof ResizeObserver === 'function' && dashContainer) {
+    new ResizeObserver(() => scheduleLayoutResize(60)).observe(dashContainer);
+  }
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     if (!aboutPop.hidden) {
@@ -1607,66 +1657,72 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
         const prevN = getFiltered(false, ALL_MONTHS_SORTED[mPos - 1]).length;
         if (prevN > 0) {
           const deltaMes = ((n - prevN) / prevN) * 100;
-          totalSub = `${deltaMes >= 0 ? '+' : ''}${fmtDec(deltaMes)}% vs mes anterior · ${fmtDec(ritmo)}/día`;
+          totalSub = `${deltaMes >= 0 ? '+' : ''}${fmtDec(deltaMes)}% vs mes ant. · ${fmtDec(ritmo)}/día`;
         } else {
-          totalSub = `${fmtDec(ritmo)}/día · Sin datos mes anterior`;
+          totalSub = `${fmtDec(ritmo)}/día · Sin datos mes ant.`;
         }
       } else {
         const deltaAvg = GLOBAL_MONTHLY_AVG > 0 ? ((n - GLOBAL_MONTHLY_AVG) / GLOBAL_MONTHLY_AVG) * 100 : 0;
-        totalSub = `${deltaAvg >= 0 ? '+' : ''}${fmtDec(deltaAvg)}% vs media mensual · ${fmtDec(ritmo)}/día`;
+        totalSub = `${deltaAvg >= 0 ? '+' : ''}${fmtDec(deltaAvg)}% vs media · ${fmtDec(ritmo)}/día`;
       }
     } else if (!hasFilters && D.meta?.contraste) {
       const vp = Number(D.meta.contraste.var_pct || 0);
-      totalSub = `${fmtDec(ritmo)}/día · Live 24h: ${fmtInt(D.meta.contraste.reciente_24h)} (${vp >= 0 ? '+' : ''}${fmtDec(vp)}% vs 2025)`;
+      totalSub = `${fmtDec(ritmo)}/día · Live 24h: ${fmtInt(D.meta.contraste.reciente_24h)} (${vp >= 0 ? '+' : ''}${fmtDec(vp)}%)`;
     } else {
       const deltaRitmo = GLOBAL_RATE_DAY > 0 ? ((ritmo - GLOBAL_RATE_DAY) / GLOBAL_RATE_DAY) * 100 : 0;
-      totalSub = `${fmtDec(pctTotal)}% del total · ${fmtDec(ritmo)}/día (${deltaRitmo >= 0 ? '+' : ''}${fmtDec(deltaRitmo)}% vs media)`;
+      totalSub = `${fmtDec(pctTotal)}% total · ${fmtDec(ritmo)}/día (${deltaRitmo >= 0 ? '+' : ''}${fmtDec(deltaRitmo)}%)`;
     }
 
     const maxMag = D.mag[maxIdx];
     const diffMedia = maxMag - GLOBAL_MEAN_MAG;
-    const umbralLbl = maxMag >= 7 ? 'Umbral mayor ≥ 7,0' : maxMag >= 6 ? 'Umbral crítico ≥ 6,0' : maxMag >= 5 ? 'Moderado ≥ 5,0' : 'Ligero';
+    const umbralLbl = maxMag >= 7 ? 'Mayor ≥ 7,0' : maxMag >= 6 ? 'Crítico ≥ 6,0' : maxMag >= 5 ? 'Moderado' : 'Ligero';
     const maxLugar = D.lugar[maxIdx] || 'Sin descripción';
-    const maxSub = `${diffMedia >= 0 ? '+' : ''}${fmtDec(diffMedia, 1)} vs media (M ${fmtDec(GLOBAL_MEAN_MAG, 2)}) · ${umbralLbl} · ${fmtDia(D.t[maxIdx])}`;
+    const maxSub = `${diffMedia >= 0 ? '+' : ''}${fmtDec(diffMedia, 1)} vs media · ${umbralLbl} · ${fmtDia(D.t[maxIdx])}`;
 
-    let critSub = `${fmtDec((100 * criticos) / n, 2)}% del grupo · ${fmtInt(m7)} mayores (M ≥ 7,0)`;
+    let critSub = `${fmtDec((100 * criticos) / n, 1)}% del grupo · ${fmtInt(m7)} con M ≥ 7,0`;
     if (state.mes !== 'all' && GLOBAL_CRIT_MONTHLY_AVG > 0) {
       const deltaCrit = ((criticos - GLOBAL_CRIT_MONTHLY_AVG) / GLOBAL_CRIT_MONTHLY_AVG) * 100;
-      critSub = `${deltaCrit >= 0 ? '+' : ''}${fmtDec(deltaCrit)}% vs media mensual · ${fmtInt(m7)} con M ≥ 7,0`;
+      critSub = `${deltaCrit >= 0 ? '+' : ''}${fmtDec(deltaCrit)}% vs media · ${fmtInt(m7)} M ≥ 7,0`;
     }
 
-    let geoSub = `${fmtDec(pctTierra)}% en tierra · ${fmtDec(100 - pctTierra)}% en el mar`;
+    let geoSub = `${fmtDec(pctTierra)}% tierra · ${fmtDec(100 - pctTierra)}% mar`;
     if (hasFilters) {
       const diffPp = pctTierra - GLOBAL_PCT_TIERRA;
-      geoSub = `${fmtDec(pctTierra)}% tierra (${diffPp >= 0 ? '+' : ''}${fmtDec(diffPp)} pp vs global) · ${fmtDec(100 - pctTierra)}% mar`;
+      geoSub = `${fmtDec(pctTierra)}% tierra (${diffPp >= 0 ? '+' : ''}${fmtDec(diffPp)} pp) · ${fmtDec(100 - pctTierra)}% mar`;
     }
+    const profSub = `Media ${fmtDec(profMedia)} km · ${fmtDec(pctSup)}% sup. (<70 km)`;
 
     $('#k-total-sub').textContent = totalSub;
+    $('#k-total-sub').title = totalSub;
     $('#k-max').textContent = `M ${fmtDec(maxMag)}`;
     $('#k-max-sub').textContent = maxSub;
-    $('#k-max-sub').title = `${maxLugar} (${fmtDia(D.t[maxIdx])})`;
+    $('#k-max-sub').title = `${maxLugar} (${fmtDia(D.t[maxIdx])}) · media M ${fmtDec(GLOBAL_MEAN_MAG, 2)}`;
     $('#k-fuertes').textContent = fmtInt(criticos);
     $('#k-fuertes-sub').textContent = critSub;
+    $('#k-fuertes-sub').title = critSub;
     $('#k-prof').textContent = `${fmtDec(profMediana)} km`;
-    $('#k-prof-sub').textContent = `Media ${fmtDec(profMedia)} km · ${fmtDec(pctSup)}% superficiales (< 70 km)`;
+    $('#k-prof-sub').textContent = profSub;
+    $('#k-prof-sub').title = `Media ${fmtDec(profMedia)} km · ${fmtDec(pctSup)}% superficiales (< 70 km)`;
     $('#k-geo').textContent = `${fmtInt(paisSet.size)} países`;
     $('#k-geo-sub').textContent = geoSub;
+    $('#k-geo-sub').title = geoSub;
   }
 
   function renderSideLists(idx) {
-    const top10 = idx.slice(-10).reverse();
-    $('#top-quakes').innerHTML = top10.length ? top10.map(i => {
+    const top8 = idx.slice(-8).reverse();
+    $('#top-quakes').innerHTML = top8.length ? top8.map(i => {
       const pais = D.pais[i] >= 0 ? ` · ${esc(D.paises[D.pais[i]])}` : '';
       const isAct = state.selectedQuake === i;
+      const lugar = esc(D.lugar[i] || 'Sin descripción');
       return `<div class="top-item ${isAct ? 'active' : ''}" data-idx="${i}">
-        <button type="button" class="top-main" data-idx="${i}" aria-pressed="${isAct}">
+        <button type="button" class="top-main" data-idx="${i}" aria-pressed="${isAct}" title="${lugar}">
           <span class="mag-badge" style="background:${magColor(D.mag[i])}">M ${fmtDec(D.mag[i])}</span>
           <div style="min-width:0">
-            <div class="top-place">${esc(D.lugar[i] || 'Sin descripción')}</div>
+            <div class="top-place">${lugar}</div>
             <div class="top-meta">${fmtDia(D.t[i])} · ${fmtDec(D.dep[i], 0)} km${pais}</div>
           </div>
         </button>
-        <button type="button" class="c-clear" aria-label="Deseleccionar terremoto" title="Deseleccionar terremoto" ${isAct ? '' : 'hidden'}><svg viewBox="0 0 20 20" fill="currentColor" width="13" height="13" aria-hidden="true"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></button>
+        <button type="button" class="c-clear" aria-label="Deseleccionar terremoto" title="Deseleccionar terremoto" ${isAct ? '' : 'hidden'}><svg viewBox="0 0 20 20" fill="currentColor" width="12" height="12" aria-hidden="true"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></button>
       </div>`;
     }).join('') : '<div class="card-note">Sin eventos con los filtros actuales.</div>';
 
@@ -1686,12 +1742,12 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       const isAct = String(state.pais) === String(pi);
       const paisName = esc(D.paises[pi]);
       return `<div class="c-row ${isAct ? 'active' : ''}">
-        <button type="button" class="c-main" data-pais="${pi}" aria-pressed="${isAct}">
+        <button type="button" class="c-main" data-pais="${pi}" aria-pressed="${isAct}" title="${paisName}: ${fmtInt(cnt)} sismos">
           <span class="c-name">${paisName}</span>
           <span class="c-track"><span class="c-fill" style="width:${w}%"></span></span>
           <span class="c-num">${fmtInt(cnt)}</span>
         </button>
-        ${isAct ? `<button type="button" class="c-clear" aria-label="Deseleccionar ${paisName}" title="Deseleccionar país"><svg viewBox="0 0 20 20" fill="currentColor" width="13" height="13" aria-hidden="true"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></button>` : ''}
+        ${isAct ? `<button type="button" class="c-clear" aria-label="Deseleccionar ${paisName}" title="Deseleccionar país"><svg viewBox="0 0 20 20" fill="currentColor" width="12" height="12" aria-hidden="true"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></button>` : ''}
       </div>`;
     }).join('') : '<div class="card-note">No hay países asignados en este subconjunto.</div>';
   }
@@ -1700,6 +1756,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   Chart.defaults.color = '#94a3b8';
   Chart.defaults.borderColor = '#1e293b';
   Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  Chart.defaults.font.size = 10.5;
 
   const directLabelsPlugin = {
     id: 'directLabels',
@@ -1708,7 +1765,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       if (!dl || dl.enabled === false) return;
       const { ctx } = chart;
       ctx.save();
-      ctx.font = '600 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.font = '600 9.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
 
       if (dl.mode === 'barV') {
         const meta = chart.getDatasetMeta(0);
@@ -1716,14 +1773,14 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
         ctx.fillStyle = '#cbd5e1';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
-        const step = vals.length > 14 ? 2 : 1;
+        const step = vals.length > 16 || chart.width < 320 ? Math.max(2, Math.ceil(vals.length / 8)) : 1;
         let maxIdx = 0;
         for (let i = 1; i < vals.length; i++) if (vals[i] > vals[maxIdx]) maxIdx = i;
         meta.data.forEach((bar, i) => {
           const v = vals[i];
           if (!v) return;
-          if (step === 1 || i % 2 === 0 || i === maxIdx) {
-            ctx.fillText(fmtInt(v), bar.x, bar.y - 4);
+          if (step === 1 || i % step === 0 || i === maxIdx) {
+            ctx.fillText(fmtInt(v), bar.x, bar.y - 3);
           }
         });
       } else if (dl.mode === 'barH') {
@@ -1733,7 +1790,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         meta.data.forEach((bar, i) => {
-          if (vals[i] > 0) ctx.fillText(fmtInt(vals[i]), bar.x + 6, bar.y);
+          if (vals[i] > 0) ctx.fillText(fmtInt(vals[i]), bar.x + 5, bar.y);
         });
       } else if (dl.mode === 'barHStacked') {
         const dsets = chart.data.datasets;
@@ -1744,7 +1801,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
         lastMeta.data.forEach((bar, i) => {
           let sum = 0;
           for (const ds of dsets) sum += Number(ds.data[i] || 0);
-          if (sum > 0) ctx.fillText(fmtInt(sum), bar.x + 6, bar.y);
+          if (sum > 0) ctx.fillText(fmtInt(sum), bar.x + 5, bar.y);
         });
       } else if (dl.mode === 'lineMonth') {
         const meta = chart.getDatasetMeta(0);
@@ -1754,7 +1811,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
           ctx.textAlign = 'center';
           ctx.textBaseline = 'bottom';
           meta.data.forEach((pt, i) => {
-            ctx.fillText(fmtInt(vals[i]), pt.x, pt.y - 7);
+            if (i % 2 === 0 || chart.width >= 340) ctx.fillText(fmtInt(vals[i]), pt.x, pt.y - 5);
           });
         }
       } else if (dl.mode === 'linePeak') {
@@ -1768,7 +1825,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
             ctx.fillStyle = '#f59e0b';
             ctx.textAlign = maxIdx > vals.length * 0.8 ? 'right' : maxIdx < vals.length * 0.15 ? 'left' : 'center';
             ctx.textBaseline = 'bottom';
-            ctx.fillText(`Pico: ${fmtInt(vals[maxIdx])}`, pt.x, pt.y - 6);
+            ctx.fillText(`Pico: ${fmtInt(vals[maxIdx])}`, pt.x, pt.y - 4);
           }
         }
       } else if (dl.mode === 'doughnutPct') {
@@ -1776,7 +1833,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
         const vals = chart.data.datasets[0].data;
         const tot = vals.reduce((a, b) => a + b, 0) || 1;
         ctx.fillStyle = '#f8fafc';
-        ctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.font = '700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         meta.data.forEach((arc, i) => {
@@ -1826,7 +1883,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     const borderOff = { display: false };
 
     if (state.serieMode === 'day') {
-      $('#note-serie').textContent = 'Tendencia diaria en línea/área suave y media móvil de 7 días calendario';
+      const titleSerie = $('#title-serie');
+      if (titleSerie) titleSerie.title = 'Tendencia diaria en línea/área suave y media móvil de 7 días calendario';
       const byDay = new Map();
       let minD = Infinity, maxD = -Infinity;
       for (const i of idx) {
@@ -1854,27 +1912,28 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
           labels,
           datasets: [
             { label: 'Sismos/día', data: vals, borderColor: '#38bdf8', backgroundColor: 'rgba(56, 189, 248, 0.16)', borderWidth: 1.4, fill: true, tension: 0.25, pointRadius: 0 },
-            { label: 'Media móvil 7d', data: ma7, borderColor: '#f1f5f9', backgroundColor: 'transparent', borderWidth: 2, fill: false, tension: 0.25, pointRadius: 0 },
+            { label: 'Media móvil 7d', data: ma7, borderColor: '#f1f5f9', backgroundColor: 'transparent', borderWidth: 1.8, fill: false, tension: 0.25, pointRadius: 0 },
           ],
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          layout: { padding: { top: 20 } },
-          scales: { x: { grid: gridOff, border: borderOff }, y: { beginAtZero: true, grid: gridVal, border: borderOff } },
+          layout: { padding: { top: 16, right: 4, bottom: 0, left: 0 } },
+          scales: { x: { grid: gridOff, border: borderOff, ticks: { maxTicksLimit: 6, maxRotation: 0 } }, y: { beginAtZero: true, grid: gridVal, border: borderOff, ticks: { maxTicksLimit: 5 } } },
           plugins: {
-            legend: { labels: { boxWidth: 12 } },
+            legend: { labels: { boxWidth: 8, padding: 6, font: { size: 10 } } },
             tooltip: chartTooltip(nTotal, 'sismos'),
             directLabels: { mode: 'linePeak' },
           },
         },
       });
     } else {
-      $('#note-serie').textContent = 'Evolución mensual de eventos en línea/área suave (UTC)';
+      const titleSerie = $('#title-serie');
+      if (titleSerie) titleSerie.title = 'Evolución mensual de eventos en línea/área suave (UTC)';
       const byMes = new Map();
       for (const i of idx) byMes.set(MES_ARR[i], (byMes.get(MES_ARR[i]) || 0) + 1);
       const keys = [...byMes.keys()].sort();
-      const labels = keys.map(m => { const [y, mo] = m.split('-'); return `${MESES_ES[Number(mo) - 1]} ${y}`; });
+      const labels = keys.map(m => { const [y, mo] = m.split('-'); return `${MESES_ES[Number(mo) - 1]} ${y.slice(-2)}`; });
       const vals = keys.map(m => byMes.get(m));
       upsertChart('serie', 'ch-serie', {
         type: 'line',
@@ -1885,18 +1944,18 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
             data: vals,
             borderColor: '#38bdf8',
             backgroundColor: 'rgba(56, 189, 248, 0.18)',
-            borderWidth: 2.2,
+            borderWidth: 2,
             fill: true,
             tension: 0.3,
-            pointRadius: 4,
+            pointRadius: 3,
             pointBackgroundColor: '#38bdf8',
           }],
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          layout: { padding: { top: 22 } },
-          scales: { x: { grid: gridOff, border: borderOff }, y: { beginAtZero: true, grid: gridVal, border: borderOff } },
+          layout: { padding: { top: 18, right: 6, bottom: 0, left: 0 } },
+          scales: { x: { grid: gridOff, border: borderOff, ticks: { maxTicksLimit: 6, maxRotation: 0 } }, y: { beginAtZero: true, grid: gridVal, border: borderOff, ticks: { maxTicksLimit: 5 } } },
           plugins: {
             legend: { display: false },
             tooltip: chartTooltip(nTotal, 'sismos'),
@@ -1908,7 +1967,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 
     if (state.histMode === 'mag') {
       $('#title-hist').textContent = 'Distribución de energía por magnitud (pasos de 0,5)';
-      $('#note-hist').textContent = 'Histograma continuo en intervalos uniformes de 0,5';
+      $('#title-hist').title = 'Histograma continuo en intervalos uniformes de 0,5';
       let minM = Infinity, maxM = -Infinity;
       for (const i of idx) {
         if (D.mag[i] < minM) minM = D.mag[i];
@@ -1942,8 +2001,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          layout: { padding: { top: 20 } },
-          scales: { x: { grid: gridOff, border: borderOff }, y: { beginAtZero: true, grid: gridVal, border: borderOff } },
+          layout: { padding: { top: 16, right: 4, bottom: 0, left: 0 } },
+          scales: { x: { grid: gridOff, border: borderOff, ticks: { maxRotation: 0, autoSkip: true } }, y: { beginAtZero: true, grid: gridVal, border: borderOff, ticks: { maxTicksLimit: 5 } } },
           plugins: {
             legend: { display: false },
             tooltip: chartTooltip(nTotal, 'sismos'),
@@ -1952,8 +2011,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
         },
       });
     } else {
-      $('#title-hist').textContent = 'Concentración de focos en capas someras (pasos de 50 km)';
-      $('#note-hist').textContent = 'Histograma continuo de profundidad en intervalos uniformes de 50 km';
+      $('#title-hist').textContent = 'Focos en capas someras (pasos de 50 km)';
+      $('#title-hist').title = 'Histograma continuo de profundidad en intervalos uniformes de 50 km';
       let maxDep = 350;
       for (const i of idx) if (D.dep[i] > maxDep) maxDep = D.dep[i];
       const topDep = Math.min(750, Math.ceil((maxDep + 1) / 50) * 50);
@@ -1982,8 +2041,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          layout: { padding: { top: 20 } },
-          scales: { x: { grid: gridOff, border: borderOff }, y: { beginAtZero: true, grid: gridVal, border: borderOff } },
+          layout: { padding: { top: 16, right: 4, bottom: 0, left: 0 } },
+          scales: { x: { grid: gridOff, border: borderOff, ticks: { maxRotation: 0, autoSkip: true } }, y: { beginAtZero: true, grid: gridVal, border: borderOff, ticks: { maxTicksLimit: 5 } } },
           plugins: {
             legend: { display: false },
             tooltip: chartTooltip(nTotal, 'sismos'),
@@ -1995,7 +2054,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 
     const contStats = new Map();
     for (const i of idx) {
-      const c = D.cont[i] >= 0 ? D.continentes[D.cont[i]] : 'Oceánico / Sin asignar';
+      const c = D.cont[i] >= 0 ? D.continentes[D.cont[i]] : 'Oceánico';
       let row = contStats.get(c);
       if (!row) contStats.set(c, row = { sup: 0, int: 0, pro: 0, tot: 0 });
       row[profBand(D.dep[i])]++;
@@ -2007,19 +2066,19 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       data: {
         labels: contSorted.map(([c]) => c),
         datasets: [
-          { label: 'Superficial (<70 km)', data: contSorted.map(([, r]) => r.sup), backgroundColor: '#f59e0b' },
-          { label: 'Intermedia (70–300 km)', data: contSorted.map(([, r]) => r.int), backgroundColor: '#38bdf8' },
-          { label: 'Profunda (>300 km)', data: contSorted.map(([, r]) => r.pro), backgroundColor: '#64748b' },
+          { label: 'Sup. (<70 km)', data: contSorted.map(([, r]) => r.sup), backgroundColor: '#f59e0b' },
+          { label: 'Int. (70–300)', data: contSorted.map(([, r]) => r.int), backgroundColor: '#38bdf8' },
+          { label: 'Prof. (>300)', data: contSorted.map(([, r]) => r.pro), backgroundColor: '#64748b' },
         ],
       },
       options: {
         indexAxis: 'y',
         responsive: true,
         maintainAspectRatio: false,
-        layout: { padding: { right: 48 } },
-        scales: { x: { stacked: true, beginAtZero: true, grid: gridVal, border: borderOff }, y: { stacked: true, grid: gridOff, border: borderOff } },
+        layout: { padding: { top: 0, right: 38, bottom: 0, left: 0 } },
+        scales: { x: { stacked: true, beginAtZero: true, grid: gridVal, border: borderOff, ticks: { maxTicksLimit: 4 } }, y: { stacked: true, grid: gridOff, border: borderOff } },
         plugins: {
-          legend: { labels: { boxWidth: 12 } },
+          legend: { labels: { boxWidth: 8, padding: 6, font: { size: 9.5 } } },
           tooltip: chartTooltip(nTotal, 'sismos'),
           directLabels: { mode: 'barHStacked' },
         },
@@ -2028,20 +2087,20 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 
     if (state.auxMode === 'hour') {
       $('#title-aux').textContent = 'Actividad por franja horaria UTC';
-      $('#note-aux').textContent = 'Reparto horario de ocurrencia (00–23 UTC)';
+      $('#title-aux').title = 'Reparto horario de ocurrencia (00–23 UTC)';
       const hours = new Array(24).fill(0);
       for (const i of idx) hours[HORA_ARR[i]]++;
       upsertChart('aux', 'ch-aux', {
         type: 'bar',
         data: {
           labels: Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, '0')}h`),
-          datasets: [{ label: 'Sismos', data: hours, backgroundColor: '#38bdf8', borderRadius: 4 }],
+          datasets: [{ label: 'Sismos', data: hours, backgroundColor: '#38bdf8', borderRadius: 3 }],
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          layout: { padding: { top: 20 } },
-          scales: { x: { grid: gridOff, border: borderOff }, y: { beginAtZero: true, grid: gridVal, border: borderOff } },
+          layout: { padding: { top: 16, right: 4, bottom: 0, left: 0 } },
+          scales: { x: { grid: gridOff, border: borderOff, ticks: { maxTicksLimit: 8, maxRotation: 0 } }, y: { beginAtZero: true, grid: gridVal, border: borderOff, ticks: { maxTicksLimit: 5 } } },
           plugins: {
             legend: { display: false },
             tooltip: chartTooltip(nTotal, 'sismos'),
@@ -2051,7 +2110,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       });
     } else if (state.auxMode === 'magtype') {
       $('#title-aux').textContent = 'Escalas sísmicas predominantes (mag_type)';
-      $('#note-aux').textContent = 'Escalas empleadas por USGS (ordenadas de mayor a menor)';
+      $('#title-aux').title = 'Escalas empleadas por USGS (ordenadas de mayor a menor)';
       const mtMap = new Map();
       for (const i of idx) {
         const mt = D.mt[i] >= 0 ? D.magTypes[D.mt[i]] : 'nd';
@@ -2062,14 +2121,14 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
         type: 'bar',
         data: {
           labels: mtTop.map(([k]) => k),
-          datasets: [{ label: 'Sismos', data: mtTop.map(([, v]) => v), backgroundColor: '#38bdf8', borderRadius: 4 }],
+          datasets: [{ label: 'Sismos', data: mtTop.map(([, v]) => v), backgroundColor: '#38bdf8', borderRadius: 3 }],
         },
         options: {
           indexAxis: 'y',
           responsive: true,
           maintainAspectRatio: false,
-          layout: { padding: { right: 48 } },
-          scales: { x: { beginAtZero: true, grid: gridVal, border: borderOff }, y: { grid: gridOff, border: borderOff } },
+          layout: { padding: { top: 4, right: 40, bottom: 0, left: 0 } },
+          scales: { x: { beginAtZero: true, grid: gridVal, border: borderOff, ticks: { maxTicksLimit: 4 } }, y: { grid: gridOff, border: borderOff } },
           plugins: {
             legend: { display: false },
             tooltip: chartTooltip(nTotal, 'sismos'),
@@ -2078,8 +2137,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
         },
       });
     } else {
-      $('#title-aux').textContent = 'Predominio oceánico: En tierra vs. En el mar';
-      $('#note-aux').textContent = 'Proporción dicotómica de eventos según cobertura territorial';
+      $('#title-aux').textContent = 'Predominio oceánico: Tierra vs. Mar';
+      $('#title-aux').title = 'Proporción dicotómica de eventos según cobertura territorial';
       let tierra = 0, mar = 0;
       for (const i of idx) {
         if (D.pais[i] >= 0) tierra++;
@@ -2088,14 +2147,14 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       upsertChart('aux', 'ch-aux', {
         type: 'doughnut',
         data: {
-          labels: ['En tierra', 'En el mar / Aguas internacionales'],
+          labels: ['En tierra', 'En el mar'],
           datasets: [{ data: [tierra, mar], backgroundColor: ['#64748b', '#38bdf8'], borderColor: '#131b2e' }],
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { position: 'right', labels: { boxWidth: 12 } },
+            legend: { position: 'bottom', labels: { boxWidth: 10, padding: 8, font: { size: 10 } } },
             tooltip: chartTooltip(nTotal, 'sismos'),
             directLabels: { mode: 'doughnutPct' },
           },
@@ -2190,42 +2249,16 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     URL.revokeObjectURL(url);
   }
 
-  function renderContextHeader(idx, hasFilters) {
-    $('#hdr-vis-count').textContent = fmtInt(idx.length);
-    const chips = [];
-    if (state.magMin > -99 || state.magMax < 99) {
-      const lo = state.magMin > -99 ? `M ≥ ${fmtDec(state.magMin)}` : '';
-      const hi = state.magMax < 99 ? `M ≤ ${fmtDec(state.magMax)}` : '';
-      chips.push(lo && hi ? `Mag ${fmtDec(state.magMin)}–${fmtDec(state.magMax)}` : (lo || hi));
-    }
-    if (state.prof !== 'all') {
-      chips.push(state.prof === 'sup' ? 'Superficial (<70 km)' : state.prof === 'int' ? 'Intermedia (70–300 km)' : 'Profunda (>300 km)');
-    }
-    if (state.cont !== 'all') chips.push(state.cont);
-    if (state.pais === 'none') chips.push('En el mar / Aguas internacionales');
-    else if (state.pais !== 'all') chips.push(D.paises[Number(state.pais)] || '');
-    if (state.mes !== 'all') {
-      const [y, mo] = state.mes.split('-');
-      chips.push(`${MESES_ES[Number(mo) - 1]} ${y}`);
-    }
-    const el = $('#hdr-active-filters');
-    if (el) {
-      el.textContent = chips.length ? `Filtros: ${chips.join(' · ')}` : 'Vista global sin filtros';
-      el.classList.toggle('filtered', hasFilters);
-    }
-    const hdrClr = $('#btn-hdr-clear');
-    if (hdrClr) hdrClr.hidden = !hasFilters;
-  }
-
   function switchTab(tab) {
     state.tab = tab;
     $$('.tab-btn').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+    dashContainer?.classList.toggle('is-tabla', tab === 'tabla');
     $('#tab-mapa').hidden = tab !== 'mapa';
     $('#tab-tendencias').hidden = tab !== 'mapa';
     $('#tab-tabla').hidden = tab !== 'tabla';
     if (tab === 'mapa') {
-      setTimeout(() => map.invalidateSize(), 50);
       renderCharts(currentIdx);
+      requestAnimationFrame(() => scheduleLayoutResize(40));
     }
     if (tab === 'tabla') renderTable(currentIdx);
   }
@@ -2247,7 +2280,6 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     $('#btn-clear').classList.toggle('active', hasFilters);
     railFiltersBtn?.classList.toggle('has-filters', hasFilters);
     mobileMenuBtn?.classList.toggle('has-filters', hasFilters);
-    renderContextHeader(currentIdx, hasFilters);
     renderKPIs(currentIdx);
     renderSideLists(currentIdx);
     renderMap(currentIdx);
@@ -2291,7 +2323,6 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   $('#f-pais').addEventListener('change', e => { state.pais = e.target.value; state.page = 0; updateAll(true); });
   $('#f-mes').addEventListener('change', e => { state.mes = e.target.value; state.page = 0; updateAll(); });
   $('#btn-clear').addEventListener('click', clearAllFilters);
-  $('#btn-hdr-clear')?.addEventListener('click', clearAllFilters);
 
   $('#map-mode').addEventListener('click', e => {
     const b = e.target.closest('button[data-mode]');
@@ -2382,8 +2413,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     renderTable(currentIdx);
   }));
 
-  if (window.innerWidth > 1100) setSidebarOpen(true);
+  if (window.innerWidth >= 1200) setSidebarOpen(true);
   updateAll(false);
+  requestAnimationFrame(() => scheduleLayoutResize(50));
 })();
 </script>
 </body>
