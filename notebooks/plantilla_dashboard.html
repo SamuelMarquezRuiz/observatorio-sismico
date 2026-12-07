@@ -900,6 +900,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   <h2>Sobre este cuadro de mandos</h2>
   <p class="about-meta" id="sub-meta"></p>
   <p>Vista analítica del <strong>Observatorio de Actividad Sísmica</strong>, generada desde el cuaderno Jupyter conectado a la base de datos PostgreSQL alojada en Supabase.</p>
+  <h3>Audiencia y objetivo</h3>
+  <p>Diseñado para <strong>equipos de Protección Civil y vigilancia sismológica</strong> con el objetivo de identificar focos críticos (<code>M ≥ 6,0</code>), sismicidad superficial (<code>&lt; 70 km</code>) con riesgo tsunamigénico y variaciones respecto al ritmo histórico de 2025.</p>
   <h3>Qué incluye</h3>
   <ul>
     <li>Mapa Leaflet sobre capa oscura con renderizado Canvas y mapa de calor opcional.</li>
@@ -930,7 +932,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       <div class="kpi-sub" id="k-max-sub">–</div>
     </article>
     <article class="kpi-card">
-      <div class="kpi-title">Sismos fuertes (M ≥ 5,5)</div>
+      <div class="kpi-title">Sismos críticos (M ≥ 6,0)</div>
       <div class="kpi-val" id="k-fuertes">–</div>
       <div class="kpi-sub" id="k-fuertes-sub">–</div>
     </article>
@@ -1007,8 +1009,12 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     <article class="card">
       <div class="card-head">
         <div>
-          <h2>Distribución por magnitud</h2>
-          <div class="card-note">Recuento de eventos según su escala</div>
+          <h2 id="title-hist">Histograma de magnitud</h2>
+          <div class="card-note" id="note-hist">Distribución continua en intervalos uniformes de 0,5</div>
+        </div>
+        <div class="seg-pills" id="hist-mode">
+          <button type="button" data-h="mag" aria-pressed="true">Magnitud</button>
+          <button type="button" data-h="dep" aria-pressed="false">Profundidad</button>
         </div>
       </div>
       <div class="chart-box"><canvas id="ch-mag"></canvas></div>
@@ -1033,6 +1039,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
         <div class="seg-pills" id="aux-mode">
           <button type="button" data-x="hour" aria-pressed="true">Hora UTC</button>
           <button type="button" data-x="magtype" aria-pressed="false">Tipos de mag.</button>
+          <button type="button" data-x="landsea" aria-pressed="false">Tierra vs. Mar</button>
         </div>
       </div>
       <div class="chart-box"><canvas id="ch-aux"></canvas></div>
@@ -1119,16 +1126,26 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     if (backBtn) backBtn.hidden = false;
   }
 
-  // Precomputar clave de mes y hora UTC
+  // Precomputar clave de mes, hora UTC y referencias globales comparativas
   const MES_ARR = new Array(N);
   const HORA_ARR = new Uint8Array(N);
   const DIA_ARR = new Int32Array(N);
+  let gMinDia = Infinity, gMaxDia = -Infinity, gSumMag = 0, gCrit = 0, gConPais = 0;
   for (let i = 0; i < N; i++) {
     const dt = new Date(D.t[i] * 1000);
     MES_ARR[i] = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}`;
     HORA_ARR[i] = dt.getUTCHours();
     DIA_ARR[i] = Math.floor(D.t[i] / 86400);
+    if (DIA_ARR[i] < gMinDia) gMinDia = DIA_ARR[i];
+    if (DIA_ARR[i] > gMaxDia) gMaxDia = DIA_ARR[i];
+    gSumMag += D.mag[i];
+    if (D.mag[i] >= 6.0) gCrit++;
+    if (D.pais[i] >= 0) gConPais++;
   }
+  const GLOBAL_MEAN_MAG = N ? gSumMag / N : 0;
+  const GLOBAL_DAYS = N ? Math.max(1, gMaxDia - gMinDia + 1) : 1;
+  const GLOBAL_RATE_DAY = N / GLOBAL_DAYS;
+  const GLOBAL_PCT_TIERRA = N ? (100 * gConPais) / N : 0;
 
   const state = {
     tab: 'mapa',
@@ -1139,6 +1156,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     mes: 'all',
     mapMode: 'pts',
     serieMode: 'day',
+    histMode: 'mag',
     auxMode: 'hour',
     search: '',
     sortCol: 'mag',
@@ -1249,14 +1267,20 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     [...paisCounts.entries()].sort((a, b) => b[1] - a[1])
       .map(([pi, n]) => `<option value="${pi}">${esc(D.paises[pi])} (${fmtInt(n)})</option>`).join('');
 
+  const ALL_MONTHS_SORTED = [...mesSet].sort();
+  const GLOBAL_MONTHS = Math.max(1, ALL_MONTHS_SORTED.length);
+  const GLOBAL_MONTHLY_AVG = N / GLOBAL_MONTHS;
+  const GLOBAL_CRIT_MONTHLY_AVG = gCrit / GLOBAL_MONTHS;
+
   $('#f-mes').innerHTML = '<option value="all">Todo el periodo</option>' +
-    [...mesSet].sort().map(m => {
+    ALL_MONTHS_SORTED.map(m => {
       const [y, mo] = m.split('-');
       return `<option value="${m}">${MESES_ES[Number(mo) - 1]} ${y}</option>`;
     }).join('');
 
-  function getFiltered(ignorePais = false) {
+  function getFiltered(ignorePais = false, overrideMes = null) {
     const res = [];
+    const targetMes = overrideMes !== null ? overrideMes : state.mes;
     for (let i = 0; i < N; i++) {
       if (D.mag[i] < state.magMin) continue;
       if (state.prof !== 'all' && profBand(D.dep[i]) !== state.prof) continue;
@@ -1268,7 +1292,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
         if (state.pais === 'none' && D.pais[i] >= 0) continue;
         if (state.pais !== 'all' && state.pais !== 'none' && D.pais[i] !== Number(state.pais)) continue;
       }
-      if (state.mes !== 'all' && MES_ARR[i] !== state.mes) continue;
+      if (targetMes !== 'all' && MES_ARR[i] !== targetMes) continue;
       res.push(i);
     }
     return res;
@@ -1417,7 +1441,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       return;
     }
 
-    let dMin = Infinity, dMax = -Infinity, maxIdx = idx[0], fuertes = 0, m7 = 0;
+    let dMin = Infinity, dMax = -Infinity, maxIdx = idx[0], criticos = 0, m7 = 0;
     let sumProf = 0, sup = 0, conPais = 0;
     const deps = new Float64Array(n), paisSet = new Set();
     for (let k = 0; k < n; k++) {
@@ -1425,7 +1449,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       if (DIA_ARR[i] < dMin) dMin = DIA_ARR[i];
       if (DIA_ARR[i] > dMax) dMax = DIA_ARR[i];
       if (D.mag[i] > D.mag[maxIdx]) maxIdx = i;
-      if (D.mag[i] >= 5.5) fuertes++;
+      if (D.mag[i] >= 6.0) criticos++;
       if (D.mag[i] >= 7.0) m7++;
       deps[k] = D.dep[i];
       sumProf += D.dep[i];
@@ -1439,16 +1463,59 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     const profMedia = sumProf / n;
     const pctSup = (100 * sup) / n;
     const pctTierra = (100 * conPais) / n;
+    const hasFilters = state.magMin > -99 || state.prof !== 'all' || state.cont !== 'all' || state.pais !== 'all' || state.mes !== 'all';
 
-    $('#k-total-sub').textContent = `${fmtDec(pctTotal)}% del total · ${fmtDec(ritmo)}/día`;
-    $('#k-max').textContent = `M ${fmtDec(D.mag[maxIdx])}`;
-    $('#k-max-sub').textContent = `${fmtDia(D.t[maxIdx])} · ${D.lugar[maxIdx] || 'Sin descripción'}`;
-    $('#k-fuertes').textContent = fmtInt(fuertes);
-    $('#k-fuertes-sub').textContent = `${fmtDec((100 * fuertes) / n)}% del grupo · ${fmtInt(m7)} con M ≥ 7`;
+    let totalSub = '';
+    if (state.mes !== 'all') {
+      const mPos = ALL_MONTHS_SORTED.indexOf(state.mes);
+      if (mPos > 0) {
+        const prevN = getFiltered(false, ALL_MONTHS_SORTED[mPos - 1]).length;
+        if (prevN > 0) {
+          const deltaMes = ((n - prevN) / prevN) * 100;
+          totalSub = `${deltaMes >= 0 ? '+' : ''}${fmtDec(deltaMes)}% vs mes anterior · ${fmtDec(ritmo)}/día`;
+        } else {
+          totalSub = `${fmtDec(ritmo)}/día · Sin datos mes anterior`;
+        }
+      } else {
+        const deltaAvg = GLOBAL_MONTHLY_AVG > 0 ? ((n - GLOBAL_MONTHLY_AVG) / GLOBAL_MONTHLY_AVG) * 100 : 0;
+        totalSub = `${deltaAvg >= 0 ? '+' : ''}${fmtDec(deltaAvg)}% vs media mensual · ${fmtDec(ritmo)}/día`;
+      }
+    } else if (!hasFilters && D.meta?.contraste) {
+      const vp = Number(D.meta.contraste.var_pct || 0);
+      totalSub = `${fmtDec(ritmo)}/día · Live 24h: ${fmtInt(D.meta.contraste.reciente_24h)} (${vp >= 0 ? '+' : ''}${fmtDec(vp)}% vs 2025)`;
+    } else {
+      const deltaRitmo = GLOBAL_RATE_DAY > 0 ? ((ritmo - GLOBAL_RATE_DAY) / GLOBAL_RATE_DAY) * 100 : 0;
+      totalSub = `${fmtDec(pctTotal)}% del total · ${fmtDec(ritmo)}/día (${deltaRitmo >= 0 ? '+' : ''}${fmtDec(deltaRitmo)}% vs media)`;
+    }
+
+    const maxMag = D.mag[maxIdx];
+    const diffMedia = maxMag - GLOBAL_MEAN_MAG;
+    const umbralLbl = maxMag >= 7 ? 'Umbral mayor ≥ 7,0' : maxMag >= 6 ? 'Umbral crítico ≥ 6,0' : maxMag >= 5 ? 'Moderado ≥ 5,0' : 'Ligero';
+    const maxLugar = D.lugar[maxIdx] || 'Sin descripción';
+    const maxSub = `${diffMedia >= 0 ? '+' : ''}${fmtDec(diffMedia, 1)} vs media (M ${fmtDec(GLOBAL_MEAN_MAG, 2)}) · ${umbralLbl} · ${fmtDia(D.t[maxIdx])}`;
+
+    let critSub = `${fmtDec((100 * criticos) / n, 2)}% del grupo · ${fmtInt(m7)} mayores (M ≥ 7,0)`;
+    if (state.mes !== 'all' && GLOBAL_CRIT_MONTHLY_AVG > 0) {
+      const deltaCrit = ((criticos - GLOBAL_CRIT_MONTHLY_AVG) / GLOBAL_CRIT_MONTHLY_AVG) * 100;
+      critSub = `${deltaCrit >= 0 ? '+' : ''}${fmtDec(deltaCrit)}% vs media mensual · ${fmtInt(m7)} con M ≥ 7,0`;
+    }
+
+    let geoSub = `${fmtDec(pctTierra)}% en tierra · ${fmtDec(100 - pctTierra)}% en el mar`;
+    if (hasFilters) {
+      const diffPp = pctTierra - GLOBAL_PCT_TIERRA;
+      geoSub = `${fmtDec(pctTierra)}% tierra (${diffPp >= 0 ? '+' : ''}${fmtDec(diffPp)} pp vs global) · ${fmtDec(100 - pctTierra)}% mar`;
+    }
+
+    $('#k-total-sub').textContent = totalSub;
+    $('#k-max').textContent = `M ${fmtDec(maxMag)}`;
+    $('#k-max-sub').textContent = maxSub;
+    $('#k-max-sub').title = `${maxLugar} (${fmtDia(D.t[maxIdx])})`;
+    $('#k-fuertes').textContent = fmtInt(criticos);
+    $('#k-fuertes-sub').textContent = critSub;
     $('#k-prof').textContent = `${fmtDec(profMediana)} km`;
-    $('#k-prof-sub').textContent = `Media ${fmtDec(profMedia)} km · ${fmtDec(pctSup)}% superficiales`;
+    $('#k-prof-sub').textContent = `Media ${fmtDec(profMedia)} km · ${fmtDec(pctSup)}% superficiales (< 70 km)`;
     $('#k-geo').textContent = `${fmtInt(paisSet.size)} países`;
-    $('#k-geo-sub').textContent = `${fmtDec(pctTierra)}% en tierra · ${fmtDec(100 - pctTierra)}% océano`;
+    $('#k-geo-sub').textContent = geoSub;
   }
 
   function renderSideLists(idx) {
@@ -1509,12 +1576,22 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     if (state.tab !== 'tendencias') return;
 
     if (state.serieMode === 'day') {
-      $('#note-serie').textContent = 'Actividad diaria y media móvil de 7 días';
+      $('#note-serie').textContent = 'Tendencia diaria en línea/área suave y media móvil de 7 días calendario';
       const byDay = new Map();
-      for (const i of idx) byDay.set(DIA_ARR[i], (byDay.get(DIA_ARR[i]) || 0) + 1);
-      const keys = [...byDay.keys()].sort((a, b) => a - b);
-      const labels = keys.map(d => fmtDia(d * 86400));
-      const vals = keys.map(d => byDay.get(d));
+      let minD = Infinity, maxD = -Infinity;
+      for (const i of idx) {
+        const d = DIA_ARR[i];
+        if (d < minD) minD = d;
+        if (d > maxD) maxD = d;
+        byDay.set(d, (byDay.get(d) || 0) + 1);
+      }
+      const labels = [], vals = [];
+      if (idx.length) {
+        for (let d = minD; d <= maxD; d++) {
+          labels.push(fmtDia(d * 86400));
+          vals.push(byDay.get(d) || 0);
+        }
+      }
       const ma7 = vals.map((_, k) => {
         const start = Math.max(0, k - 6);
         let s = 0;
@@ -1522,44 +1599,129 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
         return +(s / (k - start + 1)).toFixed(1);
       });
       upsertChart('serie', 'ch-serie', {
-        type: 'bar',
+        type: 'line',
         data: {
           labels,
           datasets: [
-            { label: 'Sismos/día', data: vals, backgroundColor: 'rgba(56, 189, 248, 0.55)', borderRadius: 2, order: 2 },
-            { label: 'Media móvil 7d', data: ma7, type: 'line', borderColor: '#f97316', borderWidth: 2, pointRadius: 0, tension: 0.25, order: 1 },
+            { label: 'Sismos/día', data: vals, borderColor: '#38bdf8', backgroundColor: 'rgba(56, 189, 248, 0.16)', borderWidth: 1.4, fill: true, tension: 0.25, pointRadius: 0 },
+            { label: 'Media móvil 7d', data: ma7, borderColor: '#f97316', backgroundColor: 'transparent', borderWidth: 2.2, fill: false, tension: 0.25, pointRadius: 0 },
           ],
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { boxWidth: 12 } } } },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true } },
+          plugins: { legend: { labels: { boxWidth: 12 } } },
+        },
       });
     } else {
-      $('#note-serie').textContent = 'Total de eventos agrupados por mes (UTC)';
+      $('#note-serie').textContent = 'Evolución mensual de eventos en línea/área suave (UTC)';
       const byMes = new Map();
       for (const i of idx) byMes.set(MES_ARR[i], (byMes.get(MES_ARR[i]) || 0) + 1);
       const keys = [...byMes.keys()].sort();
       const labels = keys.map(m => { const [y, mo] = m.split('-'); return `${MESES_ES[Number(mo) - 1]} ${y}`; });
       const vals = keys.map(m => byMes.get(m));
       upsertChart('serie', 'ch-serie', {
-        type: 'bar',
-        data: { labels, datasets: [{ label: 'Sismos/mes', data: vals, backgroundColor: '#38bdf8', borderRadius: 5 }] },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } },
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Sismos/mes',
+            data: vals,
+            borderColor: '#38bdf8',
+            backgroundColor: 'rgba(56, 189, 248, 0.20)',
+            borderWidth: 2.2,
+            fill: true,
+            tension: 0.3,
+            pointRadius: 4,
+            pointBackgroundColor: '#38bdf8',
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true } },
+          plugins: { legend: { display: false } },
+        },
       });
     }
 
-    const magBins = [
-      { label: '< 4,0', fn: m => m < 4.0, color: '#64748b' },
-      { label: '4,0–4,4', fn: m => m >= 4.0 && m < 4.5, color: '#38bdf8' },
-      { label: '4,5–4,9', fn: m => m >= 4.5 && m < 5.0, color: '#0ea5e9' },
-      { label: '5,0–5,9', fn: m => m >= 5.0 && m < 6.0, color: '#fbbf24' },
-      { label: '6,0–6,9', fn: m => m >= 6.0 && m < 7.0, color: '#f97316' },
-      { label: '≥ 7,0', fn: m => m >= 7.0, color: '#ef4444' },
-    ];
-    const magCounts = magBins.map(b => { let c = 0; for (const i of idx) if (b.fn(D.mag[i])) c++; return c; });
-    upsertChart('mag', 'ch-mag', {
-      type: 'bar',
-      data: { labels: magBins.map(b => b.label), datasets: [{ label: 'Eventos', data: magCounts, backgroundColor: magBins.map(b => b.color), borderRadius: 5 }] },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } },
-    });
+    if (state.histMode === 'mag') {
+      $('#title-hist').textContent = 'Histograma de magnitud';
+      $('#note-hist').textContent = 'Distribución continua en intervalos uniformes de 0,5';
+      let minM = Infinity, maxM = -Infinity;
+      for (const i of idx) {
+        if (D.mag[i] < minM) minM = D.mag[i];
+        if (D.mag[i] > maxM) maxM = D.mag[i];
+      }
+      const startBin = idx.length ? Math.floor(minM * 2) / 2 : 4.0;
+      const endBin = idx.length ? Math.max(startBin + 0.5, Math.ceil((maxM + 0.01) * 2) / 2) : 9.0;
+      const hBins = [];
+      for (let b = startBin; b < endBin - 1e-9; b = +(b + 0.5).toFixed(1)) {
+        const hi = +(b + 0.5).toFixed(1);
+        hBins.push({ lo: b, hi, label: `${fmtDec(b)}–${fmtDec(hi)}`, color: magColor(b) });
+      }
+      const hCounts = new Array(hBins.length).fill(0);
+      for (const i of idx) {
+        const pos = Math.min(hBins.length - 1, Math.max(0, Math.floor((D.mag[i] - startBin) / 0.5)));
+        if (pos >= 0 && pos < hCounts.length) hCounts[pos]++;
+      }
+      upsertChart('mag', 'ch-mag', {
+        type: 'bar',
+        data: {
+          labels: hBins.map(b => b.label),
+          datasets: [{
+            label: 'Eventos',
+            data: hCounts,
+            backgroundColor: hBins.map(b => b.color),
+            barPercentage: 1.0,
+            categoryPercentage: 0.96,
+            borderRadius: 0,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true } },
+          plugins: { legend: { display: false } },
+        },
+      });
+    } else {
+      $('#title-hist').textContent = 'Histograma de profundidad';
+      $('#note-hist').textContent = 'Distribución continua en intervalos uniformes de 50 km';
+      let maxDep = 350;
+      for (const i of idx) if (D.dep[i] > maxDep) maxDep = D.dep[i];
+      const topDep = Math.min(750, Math.ceil((maxDep + 1) / 50) * 50);
+      const dBins = [];
+      for (let d = 0; d < topDep; d += 50) {
+        dBins.push({ lo: d, hi: d + 50, label: `${d}–${d + 50} km`, color: d < 50 ? '#e8a317' : d < 300 ? '#e35b37' : '#7b3fb6' });
+      }
+      const dCounts = new Array(dBins.length).fill(0);
+      for (const i of idx) {
+        const pos = Math.min(dBins.length - 1, Math.max(0, Math.floor(Math.max(0, D.dep[i]) / 50)));
+        if (pos >= 0 && pos < dCounts.length) dCounts[pos]++;
+      }
+      upsertChart('mag', 'ch-mag', {
+        type: 'bar',
+        data: {
+          labels: dBins.map(b => b.label),
+          datasets: [{
+            label: 'Eventos',
+            data: dCounts,
+            backgroundColor: dBins.map(b => b.color),
+            barPercentage: 1.0,
+            categoryPercentage: 0.96,
+            borderRadius: 0,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true } },
+          plugins: { legend: { display: false } },
+        },
+      });
+    }
 
     // Colores de profundidad idénticos a la leyenda del frontend Angular
     const contStats = new Map();
@@ -1583,7 +1745,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       },
       options: {
         indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-        scales: { x: { stacked: true }, y: { stacked: true } },
+        scales: { x: { stacked: true, beginAtZero: true }, y: { stacked: true } },
         plugins: { legend: { labels: { boxWidth: 12 } } },
       },
     });
@@ -1599,11 +1761,11 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
           labels: Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, '0')}h`),
           datasets: [{ label: 'Sismos', data: hours, backgroundColor: '#0d9488', borderRadius: 4 }],
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } }, plugins: { legend: { display: false } } },
       });
-    } else {
+    } else if (state.auxMode === 'magtype') {
       $('#title-aux').textContent = 'Tipos de magnitud (mag_type)';
-      $('#note-aux').textContent = 'Distribución de escalas empleadas por USGS';
+      $('#note-aux').textContent = 'Escalas empleadas por USGS (ordenadas de mayor a menor)';
       const mtMap = new Map();
       for (const i of idx) {
         const mt = D.mt[i] >= 0 ? D.magTypes[D.mt[i]] : 'nd';
@@ -1611,10 +1773,32 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       }
       const mtTop = [...mtMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
       upsertChart('aux', 'ch-aux', {
-        type: 'doughnut',
+        type: 'bar',
         data: {
           labels: mtTop.map(([k]) => k),
-          datasets: [{ data: mtTop.map(([, v]) => v), backgroundColor: ['#38bdf8', '#0d9488', '#e8a317', '#e35b37', '#7b3fb6', '#10b981', '#94a3b8', '#475569'], borderColor: '#131b2e' }],
+          datasets: [{ label: 'Sismos', data: mtTop.map(([, v]) => v), backgroundColor: '#38bdf8', borderRadius: 4 }],
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { x: { beginAtZero: true } },
+          plugins: { legend: { display: false } },
+        },
+      });
+    } else {
+      $('#title-aux').textContent = 'Distribución En tierra vs. En el mar';
+      $('#note-aux').textContent = 'Proporción dicotómica de eventos según cobertura territorial';
+      let tierra = 0, mar = 0;
+      for (const i of idx) {
+        if (D.pais[i] >= 0) tierra++;
+        else mar++;
+      }
+      upsertChart('aux', 'ch-aux', {
+        type: 'doughnut',
+        data: {
+          labels: ['En tierra', 'En el mar / Aguas internacionales'],
+          datasets: [{ data: [tierra, mar], backgroundColor: ['#0d9488', '#38bdf8'], borderColor: '#131b2e' }],
         },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 12 } } } },
       });
@@ -1816,6 +2000,12 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     const b = e.target.closest('button'); if (!b) return;
     state.serieMode = b.dataset.s;
     $$('#serie-mode button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.s === state.serieMode)));
+    renderCharts(currentIdx);
+  });
+  $('#hist-mode').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    state.histMode = b.dataset.h;
+    $$('#hist-mode button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.h === state.histMode)));
     renderCharts(currentIdx);
   });
   $('#aux-mode').addEventListener('click', e => {
